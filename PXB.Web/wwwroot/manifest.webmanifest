@@ -1,0 +1,47 @@
+{
+  "name": "Portal Xbox — PXB App",
+  "short_name": "PXB",
+  "description": "Aplicativo oficial-style para navegar no Fórum Portal Xbox (PXB) com foco em velocidade e conforto no celular e no PC.",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "portrait-primary",
+  "background_color": "#0e1118",
+  "theme_color": "#0e1118",
+  "lang": "pt-BR",
+  "categories": ["games", "social", "news"],
+  "icons": [
+    {
+      "src": "/icons/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any maskable"
+    },
+    {
+      "src": "/icons/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ],
+  "shortcuts": [
+    {
+      "name": "Novos Posts",
+      "short_name": "Novos",
+      "url": "/#whats-new",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Fórum Geral",
+      "short_name": "Geral",
+      "url": "/#forum:%2Fcomunidade%2Findex.php%3Fforums%2Fgeral.18%2F",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    },
+    {
+      "name": "Game Pass",
+      "short_name": "Game Pass",
+      "url": "/#gamepass",
+      "icons": [{ "src": "/icons/icon-192.png", "sizes": "192x192" }]
+    }
+  ]
+}

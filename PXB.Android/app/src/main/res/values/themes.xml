@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <style name="Theme.PXB" parent="Theme.Material3.Dark.NoActionBar">
+        <item name="colorPrimary">@color/pxb_green</item>
+        <item name="colorOnPrimary">#FFFFFF</item>
+        <item name="colorSurface">@color/pxb_bg2</item>
+        <item name="colorSecondaryContainer">#1E351A</item>
+        <item name="colorOnSecondaryContainer">#8FF060</item>
+        <item name="android:colorBackground">@color/pxb_bg</item>
+        <item name="android:statusBarColor">@color/pxb_bg2</item>
+        <item name="android:navigationBarColor">@color/pxb_bg2</item>
+    </style>
+
+    <style name="PXB.BottomNavIndicator" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">#1E351A</item>
+    </style>
+</resources>

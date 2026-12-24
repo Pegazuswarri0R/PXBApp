@@ -1,0 +1,60 @@
+name: Build PXB iOS IPA
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: 'Release tag to attach IPA to (optional, e.g. v1.0.0)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write
+
+jobs:
+  build-ios:
+    runs-on: macos-14
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Install XcodeGen
+        run: brew install xcodegen
+
+      - name: Generate Xcode project
+        working-directory: PXB.iOS
+        run: |
+          mkdir -p Resources
+          xcodegen generate
+
+      - name: Build Unsigned iOS App (.ipa)
+        working-directory: PXB.iOS
+        run: |
+          xcodebuild \
+            -project PXBiOS.xcodeproj \
+            -scheme PXBiOS \
+            -configuration Release \
+            -sdk iphoneos \
+            -derivedDataPath build \
+            CODE_SIGNING_ALLOWED=NO \
+            CODE_SIGNING_REQUIRED=NO \
+            CODE_SIGN_IDENTITY="" \
+            build
+          mkdir -p Payload
+          cp -R build/Build/Products/Release-iphoneos/PXB.app Payload/
+          zip -qr ../PXB-iOS-v1.0.0.ipa Payload
+
+      - name: Upload IPA Artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: PXB-iOS-IPA
+          path: PXB-iOS-v1.0.0.ipa
+
+      - name: Attach IPA to GitHub Release (if tag provided)
+        if: ${{ github.event.inputs.release_tag != '' }}
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          gh release upload "${{ github.event.inputs.release_tag }}" PXB-iOS-v1.0.0.ipa --clobber

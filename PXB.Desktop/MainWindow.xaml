@@ -1,0 +1,176 @@
+<Window x:Class="PXB.Desktop.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:wv2="clr-namespace:Microsoft.Web.WebView2.Wpf;assembly=Microsoft.Web.WebView2.Wpf"
+        Title="Portal Xbox — PXB App"
+        Width="1320" Height="840"
+        MinWidth="860" MinHeight="580"
+        WindowStartupLocation="CenterScreen"
+        Background="#0E1118"
+        Foreground="#E4E8F0"
+        KeyDown="Window_KeyDown"
+        Closed="Window_Closed">
+
+  <WindowChrome.WindowChrome>
+    <WindowChrome CaptionHeight="46" ResizeBorderThickness="6" CornerRadius="0" GlassFrameThickness="0"/>
+  </WindowChrome.WindowChrome>
+
+  <Border BorderBrush="#1E2535" BorderThickness="1">
+    <Grid>
+      <Grid.RowDefinitions>
+        <RowDefinition Height="46"/>
+        <RowDefinition Height="2"/>
+        <RowDefinition Height="*"/>
+      </Grid.RowDefinitions>
+
+      <!-- CUSTOM DARK TITLE BAR -->
+      <Grid Grid.Row="0" Background="#11151E">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition Width="Auto"/>
+          <ColumnDefinition Width="*"/>
+          <ColumnDefinition Width="Auto"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- Left controls -->
+        <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button x:Name="BtnToggleSidebar" Content="☰" Style="{StaticResource TopIconButton}"
+                  ToolTip="Mostrar/Ocultar barra lateral" Click="BtnToggleSidebar_Click" Margin="0,0,8,0"/>
+          <Image Source="pack://application:,,,/Assets/PXB.png" Height="22" Margin="2,0,10,0" VerticalAlignment="Center"/>
+          <Button x:Name="BtnBack" Content="←" Style="{StaticResource TopIconButton}" ToolTip="Voltar (Alt+←)" Click="BtnBack_Click" Margin="0,0,4,0"/>
+          <Button x:Name="BtnForward" Content="→" Style="{StaticResource TopIconButton}" ToolTip="Avançar (Alt+→)" Click="BtnForward_Click" Margin="0,0,4,0"/>
+          <Button x:Name="BtnRefresh" Content="⟳" Style="{StaticResource TopIconButton}" ToolTip="Atualizar (F5)" Click="BtnRefresh_Click" Margin="0,0,10,0"/>
+        </StackPanel>
+
+        <!-- Center Title / URL Pill -->
+        <Border Grid.Column="1" Background="#161B26" BorderBrush="#1E2535" BorderThickness="1"
+                CornerRadius="9" Height="30" Margin="6,0,12,0" Padding="12,0"
+                VerticalAlignment="Center" MaxWidth="560">
+          <Grid>
+            <Grid.ColumnDefinitions>
+              <ColumnDefinition Width="Auto"/>
+              <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+            <Ellipse Width="7" Height="7" Fill="#3CAD08" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <TextBlock x:Name="TxtPageTitle" Grid.Column="1" Text="Portal Xbox — Comunidade Xbox do Brasil"
+                       Foreground="#D8E0EE" FontSize="12.5" FontWeight="SemiBold"
+                       VerticalAlignment="Center" TextTrimming="CharacterEllipsis"/>
+          </Grid>
+        </Border>
+
+        <!-- Right Quick Tools + Window Controls -->
+        <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
+                    WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button x:Name="BtnModeToggle" Content="⚡ Modo Leitor" Style="{StaticResource TopIconButton}"
+                  Width="Auto" Padding="10,0" Margin="0,0,6,0" FontSize="11.5" FontWeight="SemiBold"
+                  ToolTip="Alternar entre Fórum Oficial (Logado) e App Leitor Rápido" Click="BtnModeToggle_Click"/>
+          <Button x:Name="BtnBookmark" Content="☆" Style="{StaticResource TopIconButton}"
+                  ToolTip="Favoritar página atual (Ctrl+D)" Click="BtnBookmark_Click" Margin="0,0,4,0"/>
+          <Button x:Name="BtnZoomOut" Content="A-" Style="{StaticResource TopIconButton}"
+                  ToolTip="Diminuir fonte" Click="BtnZoomOut_Click" Margin="0,0,4,0" FontSize="11"/>
+          <Button x:Name="BtnZoomIn" Content="A+" Style="{StaticResource TopIconButton}"
+                  ToolTip="Aumentar fonte" Click="BtnZoomIn_Click" Margin="0,0,4,0" FontSize="11"/>
+          <Button x:Name="BtnAmoled" Content="◐" Style="{StaticResource TopIconButton}"
+                  ToolTip="Alternar tema AMOLED preto puro" Click="BtnAmoled_Click" Margin="0,0,4,0"/>
+          <Button x:Name="BtnMobilePreview" Content="📱" Style="{StaticResource TopIconButton}"
+                  ToolTip="Alternar prévia em formato Celular" Click="BtnMobilePreview_Click" Margin="0,0,8,0"/>
+
+          <Button Content="—" Style="{StaticResource WindowCtrlButton}" Click="BtnMinimize_Click"/>
+          <Button x:Name="BtnMaximize" Content="☐" Style="{StaticResource WindowCtrlButton}" Click="BtnMaximize_Click"/>
+          <Button Content="✕" Style="{StaticResource CloseCtrlButton}" Click="BtnClose_Click"/>
+        </StackPanel>
+      </Grid>
+
+      <!-- LOADING PROGRESS BAR -->
+      <ProgressBar x:Name="LoadBar" Grid.Row="1" Height="2" Minimum="0" Maximum="100" Value="0"
+                   Background="#131720" Foreground="#3CAD08" BorderThickness="0" IsIndeterminate="False" Visibility="Collapsed"/>
+
+      <!-- BODY: SIDEBAR + WEBVIEW -->
+      <Grid Grid.Row="2">
+        <Grid.ColumnDefinitions>
+          <ColumnDefinition x:Name="SidebarCol" Width="244"/>
+          <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <!-- SIDEBAR -->
+        <Border x:Name="SidebarPanel" Grid.Column="0" Background="#131720" BorderBrush="#1E2535" BorderThickness="0,0,1,0">
+          <Grid>
+            <Grid.RowDefinitions>
+              <RowDefinition Height="*"/>
+              <RowDefinition Height="Auto"/>
+            </Grid.RowDefinitions>
+
+            <ScrollViewer Grid.Row="0" VerticalScrollBarVisibility="Auto" Padding="12,12,12,8">
+              <StackPanel>
+                <TextBlock Text="NAVEGAÇÃO PXB" FontSize="10" FontWeight="Bold" Foreground="#647087" Margin="10,4,0,6"/>
+                <Button Content="🏠  Home Portal Xbox" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/"/>
+                <Button Content="💬  Fórum (Categorias)" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/"/>
+                <Button Content="⚡  Novos Posts" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?whats-new/posts/"/>
+                <Button Content="💭  PXB Chat" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/chat/"/>
+                <Button Content="🎮  Game Pass" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/gamepass/"/>
+                <Button Content="📅  Lançamentos" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/jogos/"/>
+                <Button Content="🏆  Ranking Xbox" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/ranking/"/>
+                <Button Content="🔍  Busca do Fórum" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?search/"/>
+
+                <TextBlock Text="CATEGORIAS" FontSize="10" FontWeight="Bold" Foreground="#647087" Margin="10,16,0,6"/>
+                <Button Content="🟢  Geral (Xbox)" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?forums/geral.18/"/>
+                <Button Content="💡  Dúvidas &amp; Ajuda" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?forums/d%C3%9Avidas-ajuda.30/"/>
+                <Button Content="🍻  Boteco" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?forums/boteco.20/"/>
+                <Button Content="🔵  PlayStation" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?forums/playstation.11/"/>
+                <Button Content="🔴  Nintendo" Style="{StaticResource SideNavButton}" Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?forums/nintendo.22/"/>
+
+                <TextBlock Text="MEUS FAVORITOS" FontSize="10" FontWeight="Bold" Foreground="#647087" Margin="10,16,0,6"/>
+                <StackPanel x:Name="BookmarksStack"/>
+                <TextBlock x:Name="TxtNoBookmarks" Text="Clique em ☆ no topo para salvar tópicos favoritos."
+                           FontSize="11.5" Foreground="#647087" Margin="10,2,8,8" TextWrapping="Wrap"/>
+              </StackPanel>
+            </ScrollViewer>
+
+            <!-- Bottom Actions -->
+            <Border Grid.Row="1" BorderBrush="#1E2535" BorderThickness="0,1,0,0" Padding="12">
+              <StackPanel>
+                <Button Content="📱 Abrir no Celular (QR Code)" Style="{StaticResource GreenCtaButton}"
+                        Click="BtnOpenMobileQr_Click" Margin="0,0,0,8"/>
+
+                <!-- Visível somente quando deslogado -->
+                <Button x:Name="BtnLogin" Content="🔐 Entrar na Conta PXB" Style="{StaticResource SideNavButton}"
+                        HorizontalContentAlignment="Center" Background="#161B26"
+                        Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?login/"/>
+
+                <!-- Visível automaticamente após o login -->
+                <Grid x:Name="LoggedAccountPanel" Visibility="Collapsed" Margin="0,2,0,0">
+                  <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*"/>
+                    <ColumnDefinition Width="Auto"/>
+                  </Grid.ColumnDefinitions>
+                  <Button x:Name="BtnMyAccount" Grid.Column="0" Content="🟢  Minha Conta"
+                          Style="{StaticResource SideNavButton}" Background="#161B26" Margin="0,0,6,0"
+                          Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?account/"/>
+                  <Button x:Name="BtnAlerts" Grid.Column="1" Content="🔔" ToolTip="Alertas PXB"
+                          Style="{StaticResource TopIconButton}" Width="38" Height="36"
+                          Click="Nav_Click" CommandParameter="https://www.portalxbox.com.br/comunidade/index.php?account/alerts"/>
+                </Grid>
+              </StackPanel>
+            </Border>
+          </Grid>
+        </Border>
+
+        <!-- WEBVIEW HOST (supports normal full width + mobile preview frame) -->
+        <Grid Grid.Column="1" Background="#0A0D12">
+          <Border x:Name="WebFrame" HorizontalAlignment="Stretch" VerticalAlignment="Stretch"
+                  Background="#0E1118" BorderBrush="#1E2535" BorderThickness="0">
+            <wv2:WebView2 x:Name="Browser" DefaultBackgroundColor="#0E1118"/>
+          </Border>
+
+          <!-- Startup overlay while WebView2 initializes -->
+          <Border x:Name="SplashOverlay" Background="#0E1118">
+            <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
+              <Image Source="pack://application:,,,/Assets/PXB.png" Height="56" Margin="0,0,0,16"/>
+              <TextBlock Text="Carregando Portal Xbox..." Foreground="#8A95AB" FontSize="13.5" HorizontalAlignment="Center"/>
+            </StackPanel>
+          </Border>
+        </Grid>
+      </Grid>
+    </Grid>
+  </Border>
+</Window>

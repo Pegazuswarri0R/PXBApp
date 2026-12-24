@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="pxb_bg">#0E1118</color>
+    <color name="pxb_bg2">#131720</color>
+    <color name="pxb_bg3">#161B26</color>
+    <color name="pxb_border">#1E2535</color>
+    <color name="pxb_green">#3CAD08</color>
+    <color name="pxb_green_dark">#2E8A06</color>
+    <color name="pxb_text">#E4E8F0</color>
+    <color name="pxb_muted">#7A8499</color>
+</resources>

@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>PXB — Portal Xbox App</title>
+  <meta name="description" content="Aplicativo para PC e Celular do Fórum Portal Xbox (PXB)." />
+  <meta name="theme-color" content="#0e1118" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="PXB" />
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="/icons/favicon.png" />
+  <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/css/pxb-app.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- DESKTOP SIDEBAR -->
+    <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
+      <div class="sidebar-brand">
+        <button class="brand-btn" data-nav="home" title="Voltar para Home">
+          <img src="/icons/pxb-logo.png" alt="Portal Xbox" class="brand-logo" />
+          <div class="brand-text">
+            <span class="brand-title">PORTAL XBOX</span>
+            <span class="brand-sub">Comunidade PXB</span>
+          </div>
+        </button>
+      </div>
+
+      <div class="sidebar-scroll">
+        <div class="nav-group">
+          <div class="nav-group-label">Principal</div>
+          <button class="side-link active" data-nav="home">
+            <span class="side-ico">🏠</span><span>Home</span>
+          </button>
+          <button class="side-link" data-nav="forums">
+            <span class="side-ico">💬</span><span>Fóruns</span>
+          </button>
+          <button class="side-link" data-nav="whats-new">
+            <span class="side-ico">⚡</span><span>Novos Posts</span>
+          </button>
+          <button class="side-link" data-nav="gamepass">
+            <span class="side-ico">🎮</span><span>Game Pass & Jogos</span>
+          </button>
+          <button class="side-link" data-nav="bookmarks">
+            <span class="side-ico">⭐</span><span>Favoritos</span>
+            <span class="badge-count" id="sideBookmarkCount" hidden>0</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Seções do Fórum</div>
+          <button class="side-link" data-forum="/comunidade/index.php?forums/geral.18/">
+            <span class="dot" style="background:#3CAD08"></span><span>Geral (Xbox)</span>
+          </button>
+          <button class="side-link" data-forum="/comunidade/index.php?forums/d%C3%9Avidas-ajuda.30/">
+            <span class="dot" style="background:#38BDF8"></span><span>Dúvidas & Ajuda</span>
+          </button>
+          <button class="side-link" data-forum="/comunidade/index.php?forums/boteco.20/">
+            <span class="dot" style="background:#F59E0B"></span><span>Boteco</span>
+          </button>
+          <button class="side-link" data-forum="/comunidade/index.php?forums/playstation.11/">
+            <span class="dot" style="background:#0070D1"></span><span>PlayStation</span>
+          </button>
+          <button class="side-link" data-forum="/comunidade/index.php?forums/nintendo.22/">
+            <span class="dot" style="background:#E60012"></span><span>Nintendo</span>
+          </button>
+          <button class="side-link" data-forum="/comunidade/index.php?forums/novidades-cr%C3%8Dticas-e-apoio-ao-usu%C3%81rio.24/">
+            <span class="dot" style="background:#A855F7"></span><span>Novidades & Apoio</span>
+          </button>
+        </div>
+
+        <div class="nav-group">
+          <div class="nav-group-label">Acesso Oficial (Logado)</div>
+          <button class="side-link" data-official="https://www.portalxbox.com.br/chat/">
+            <span class="side-ico">💭</span><span>PXB Chat</span>
+          </button>
+          <button class="side-link" data-official="https://www.portalxbox.com.br/ranking/">
+            <span class="side-ico">🏆</span><span>Ranking Gamerscore</span>
+          </button>
+          <button class="side-link side-link--cta" data-official="https://www.portalxbox.com.br/comunidade/index.php?login/">
+            <span class="side-ico">🔐</span><span>Entrar na Conta PXB</span>
+          </button>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button class="btn-icon-text" id="btnSettingsSide" title="Preferências de leitura">
+          <span>⚙️</span><span>Aparência & Leitura</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- MAIN COLUMN -->
+    <div class="main-col">
+      <!-- TOP BAR -->
+      <header class="topbar" id="topbar">
+        <div class="topbar-left">
+          <button class="icon-btn" id="btnBack" aria-label="Voltar" hidden>
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
+          </button>
+          <button class="mobile-brand" id="mobileBrandBtn" data-nav="home">
+            <img src="/icons/pxb-logo.png" alt="PXB" />
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 class="topbar-title" id="topbarTitle">Portal Xbox</h1>
+            <span class="topbar-sub" id="topbarSub">Comunidade Xbox do Brasil</span>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <button class="icon-btn" id="btnSearch" aria-label="Buscar" title="Buscar (Ctrl+K)">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
+          </button>
+          <button class="icon-btn" id="btnRefresh" aria-label="Atualizar" title="Atualizar">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+          </button>
+          <button class="icon-btn" id="btnSettings" aria-label="Aparência" title="Tema e Fonte">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.85 1 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+          </button>
+          <button class="btn-install" id="btnInstallPwa" hidden>Instalar App</button>
+        </div>
+      </header>
+
+      <!-- PULL TO REFRESH INDICATOR -->
+      <div class="ptr-bar" id="ptrBar">
+        <div class="ptr-spinner"></div>
+        <span id="ptrText">Puxe para atualizar</span>
+      </div>
+
+      <!-- CONTENT AREA -->
+      <main class="content" id="content" tabindex="-1"></main>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION -->
+  <nav class="bottom-nav" id="bottomNav" aria-label="Navegação inferior">
+    <button class="tab-btn active" data-nav="home">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+      <span>Home</span>
+    </button>
+    <button class="tab-btn" data-nav="forums">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+      <span>Fórum</span>
+    </button>
+    <button class="tab-btn" data-nav="whats-new">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
+      <span>Novos</span>
+    </button>
+    <button class="tab-btn" data-nav="gamepass">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="6" width="20" height="12" rx="6"/><path d="M6 12h4"/><path d="M8 10v4"/><circle cx="15.5" cy="11" r="1"/><circle cx="17.5" cy="13" r="1"/></svg>
+      <span>Jogos</span>
+    </button>
+    <button class="tab-btn" data-nav="more">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+      <span>Mais</span>
+    </button>
+  </nav>
+
+  <!-- FLOATING SCROLL TO TOP -->
+  <button class="fab-top" id="fabTop" aria-label="Voltar ao topo" hidden>↑</button>
+
+  <!-- SEARCH MODAL -->
+  <div class="modal-backdrop" id="searchModal" hidden>
+    <div class="modal-sheet">
+      <div class="modal-header">
+        <input type="search" id="searchInput" class="search-input" placeholder="Buscar tópicos ou autores no PXB..." autocomplete="off" />
+        <button class="icon-btn" id="btnCloseSearch" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body" id="searchResults">
+        <div class="empty-hint">Digite ao menos 2 letras para buscar discussões recentes no Portal Xbox.</div>
+      </div>
+    </div>
+  </div>
+
+  <!-- SETTINGS SHEET -->
+  <div class="modal-backdrop" id="settingsModal" hidden>
+    <div class="modal-sheet modal-sheet--compact">
+      <div class="modal-header">
+        <h2 class="modal-title">Aparência & Leitura</h2>
+        <button class="icon-btn" id="btnCloseSettings" aria-label="Fechar">✕</button>
+      </div>
+      <div class="modal-body settings-body">
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Tema da Interface</div>
+            <div class="setting-desc">PXB Dark oficial ou AMOLED Preto Puro (ideal p/ OLED)</div>
+          </div>
+          <div class="segmented" id="themeSegmented">
+            <button data-theme="pxb" class="active">PXB Dark</button>
+            <button data-theme="amoled">AMOLED</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Tamanho da Fonte na Leitura</div>
+            <div class="setting-desc">Ajuste o conforto dos posts no celular</div>
+          </div>
+          <div class="segmented" id="fontSegmented">
+            <button data-font="sm">P</button>
+            <button data-font="md" class="active">M</button>
+            <button data-font="lg">G</button>
+            <button data-font="xl">XG</button>
+          </div>
+        </div>
+
+        <div class="setting-row">
+          <div>
+            <div class="setting-name">Lista Compacta</div>
+            <div class="setting-desc">Mostra mais tópicos por tela</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleCompact" />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-actions">
+          <button class="btn btn-green" data-official="https://www.portalxbox.com.br/comunidade/index.php?login/">Entrar na Conta PXB</button>
+          <button class="btn btn-ghost" id="btnClearHistory">Limpar Histórico Local</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- IMAGE LIGHTBOX -->
+  <div class="lightbox" id="lightbox" hidden>
+    <button class="lightbox-close" id="lightboxClose" aria-label="Fechar imagem">✕</button>
+    <img id="lightboxImg" src="" alt="Imagem ampliada" />
+  </div>
+
+  <!-- TOAST -->
+  <div class="toast" id="toast"></div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>

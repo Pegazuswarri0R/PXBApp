@@ -1,0 +1,40 @@
+name: PXBiOS
+options:
+  bundleIdPrefix: br.com.portalxbox
+  deploymentTarget:
+    iOS: "15.0"
+targets:
+  PXBiOS:
+    type: application
+    platform: iOS
+    sources:
+      - path: Sources
+      - path: Resources
+    settings:
+      base:
+        PRODUCT_BUNDLE_IDENTIFIER: br.com.portalxbox.ios
+        PRODUCT_NAME: PXB
+        MARKETING_VERSION: "1.0.0"
+        CURRENT_PROJECT_VERSION: "1"
+        SWIFT_VERSION: "5.9"
+        TARGETED_DEVICE_FAMILY: "1,2"
+        CODE_SIGNING_ALLOWED: NO
+        CODE_SIGNING_REQUIRED: NO
+        CODE_SIGN_IDENTITY: ""
+    info:
+      path: Info.plist
+      properties:
+        CFBundleDisplayName: PXB
+        CFBundleShortVersionString: "1.0.0"
+        CFBundleVersion: "1"
+        UIUserInterfaceStyle: Dark
+        UILaunchScreen:
+          UIColorName: ""
+          UIImageName: ""
+        UIApplicationSupportsIndirectInputEvents: true
+        UISupportedInterfaceOrientations:
+          - UIInterfaceOrientationPortrait
+          - UIInterfaceOrientationLandscapeLeft
+          - UIInterfaceOrientationLandscapeRight
+        NSAppTransportSecurity:
+          NSAllowsArbitraryLoads: false

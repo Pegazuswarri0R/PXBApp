@@ -1,0 +1,13 @@
+bin/
+obj/
+dist/
+PXB-App.apk
+.android-tools/
+.edge-shot-tmp/
+PXB.Android/.gradle/
+PXB.Android/build/
+PXB.Android/app/build/
+PXB.Android/local.properties
+PXB.iOS/build/
+PXB.iOS/*.xcodeproj/
+*.user
