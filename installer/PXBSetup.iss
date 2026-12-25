@@ -1,5 +1,5 @@
 #define MyAppName "Portal Xbox (PXB)"
-#define MyAppVersion "1.0.0"
+#define MyAppVersion "1.1.0"
 #define MyAppPublisher "Comunidade Portal Xbox"
 #define MyAppURL "https://www.portalxbox.com.br/"
 #define MyAppExeName "PXBDesktop.exe"
@@ -15,9 +15,11 @@ DefaultDirName={autopf}\PXBApp
 DefaultGroupName=Portal Xbox (PXB)
 AllowNoIcons=yes
 OutputDir=..\dist
-OutputBaseFilename=PXB-Windows-Setup-v1.0.0
+OutputBaseFilename=PXB-Windows-Setup-v1.1.0
 SetupIconFile=..\assets\pxb.ico
 UninstallDisplayIcon={app}\{#MyAppExeName}
+CloseApplications=yes
+RestartApplications=yes
 Compression=lzma2/max
 SolidCompression=yes
 WizardStyle=modern
@@ -32,7 +34,7 @@ Name: "brazilianportuguese"; MessagesFile: "compiler:Languages\BrazilianPortugue
 Name: "desktopicon"; Description: "Criar ícone na Área de Trabalho"; GroupDescription: "Atalhos adicionais:"; Flags: checkedonce
 
 [Files]
-Source: "..\dist\PXB-Portable\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
+Source: "..\dist\PXB-Portable-v1.1.0\*"; DestDir: "{app}"; Flags: ignoreversion recursesubdirs createallsubdirs
 
 [Icons]
 Name: "{group}\Portal Xbox (PXB)"; Filename: "{app}\{#MyAppExeName}"
@@ -40,4 +42,4 @@ Name: "{group}\Desinstalar Portal Xbox"; Filename: "{uninstallexe}"
 Name: "{autodesktop}\Portal Xbox (PXB)"; Filename: "{app}\{#MyAppExeName}"; Tasks: desktopicon
 
 [Run]
-Filename: "{app}\{#MyAppExeName}"; Description: "Abrir Portal Xbox (PXB) agora"; Flags: nowait postinstall skipifsilent
+Filename: "{app}\{#MyAppExeName}"; Description: "Abrir Portal Xbox (PXB) agora"; Flags: nowait postinstall

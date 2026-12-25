@@ -16,7 +16,11 @@ public partial class MainWindow : Window
     private const string HomeUrl = "https://www.portalxbox.com.br/";
     private readonly string _appDataDir;
     private readonly string _bookmarksPath;
+    private readonly string _settingsPath;
     private readonly MobileServerManager _mobileServer = new();
+    private readonly UpdateService _updateService;
+    private UpdateToastWindow? _updateToast;
+    private System.Windows.Threading.DispatcherTimer? _bannerAutoHideTimer;
 
     private List<BookmarkItem> _bookmarks = [];
     private bool _isAmoled;
@@ -24,6 +28,15 @@ public partial class MainWindow : Window
     private bool _isReaderMode;
     private bool _sidebarVisible = true;
     private double _zoomFactor = 1.0;
+    private string _festiveSkin = FestiveInjector.GetDefaultSeasonalSkin();
+    private bool _snowAccumulate = true;
+
+    private sealed class DesktopSettings
+    {
+        public bool IsAmoled { get; set; }
+        public string? FestiveSkin { get; set; }
+        public bool SnowAccumulate { get; set; } = true;
+    }
 
     public MainWindow()
     {
@@ -31,8 +44,13 @@ public partial class MainWindow : Window
         _appDataDir = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), "PXBApp");
         Directory.CreateDirectory(_appDataDir);
         _bookmarksPath = Path.Combine(_appDataDir, "bookmarks.json");
+        _settingsPath = Path.Combine(_appDataDir, "settings.json");
+        _updateService = new UpdateService(_appDataDir);
+        WireUpdateService();
 
+        LoadSettings();
         LoadBookmarks();
+        ApplyFestiveChromeUi();
         Loaded += MainWindow_Loaded;
     }
 
@@ -59,6 +77,7 @@ public partial class MainWindow : Window
 
             core.Navigate(HomeUrl);
             SplashOverlay.Visibility = Visibility.Collapsed;
+            _updateService.StartAutoCheck();
         }
         catch (Exception ex)
         {
@@ -88,6 +107,11 @@ public partial class MainWindow : Window
         {
             await InjectPxbEnhancementsAsync();
             await RefreshLoginStateAsync();
+        }
+        else if (currentUrl.Contains("127.0.0.1", StringComparison.OrdinalIgnoreCase) ||
+                 currentUrl.Contains("localhost", StringComparison.OrdinalIgnoreCase))
+        {
+            await InjectFestiveAsync(forceWelcome: false);
         }
     }
 
@@ -163,12 +187,29 @@ public partial class MainWindow : Window
         try
         {
             using var doc = JsonDocument.Parse(e.WebMessageAsJson);
-            if (doc.RootElement.TryGetProperty("type", out var t) && t.GetString() == "openOfficial" &&
+            if (!doc.RootElement.TryGetProperty("type", out var t)) return;
+            var msgType = t.GetString();
+
+            if (msgType == "openOfficial" &&
                 doc.RootElement.TryGetProperty("url", out var urlProp) && urlProp.GetString() is { Length: > 0 } url)
             {
                 _isReaderMode = false;
                 BtnModeToggle.Content = "⚡ Modo Leitor";
                 Browser.CoreWebView2.Navigate(url);
+            }
+            else if (msgType == "festiveChanged")
+            {
+                if (doc.RootElement.TryGetProperty("skin", out var skinProp) && skinProp.GetString() is { } s)
+                    _festiveSkin = s is "christmas" or "newyear" ? s : "none";
+                if (doc.RootElement.TryGetProperty("snowAccumulate", out var snowProp) &&
+                    (snowProp.ValueKind == JsonValueKind.True || snowProp.ValueKind == JsonValueKind.False))
+                    _snowAccumulate = snowProp.GetBoolean();
+                SaveSettings();
+                ApplyFestiveChromeUi();
+            }
+            else if (msgType == "triggerOneClickUpdate")
+            {
+                _ = HandleOneClickUpdateAsync();
             }
         }
         catch { }
@@ -223,6 +264,130 @@ public partial class MainWindow : Window
         ";
 
         try { await Browser.CoreWebView2.ExecuteScriptAsync(js); } catch { }
+        await InjectFestiveAsync(forceWelcome: false);
+    }
+
+    private async Task InjectFestiveAsync(bool forceWelcome)
+    {
+        if (Browser.CoreWebView2 is null) return;
+        try
+        {
+            var script = FestiveInjector.BuildApplyScript(_festiveSkin, _snowAccumulate, forceWelcome);
+            await Browser.CoreWebView2.ExecuteScriptAsync(script);
+        }
+        catch { }
+    }
+
+    private void LoadSettings()
+    {
+        try
+        {
+            if (File.Exists(_settingsPath))
+            {
+                var cfg = JsonSerializer.Deserialize<DesktopSettings>(File.ReadAllText(_settingsPath));
+                if (cfg is not null)
+                {
+                    _isAmoled = cfg.IsAmoled;
+                    _festiveSkin = cfg.FestiveSkin is "none" or "christmas" or "newyear"
+                        ? cfg.FestiveSkin
+                        : FestiveInjector.GetDefaultSeasonalSkin();
+                    _snowAccumulate = cfg.SnowAccumulate;
+                    Background = new SolidColorBrush(_isAmoled ? Colors.Black : (Color)ColorConverter.ConvertFromString("#0E1118"));
+                }
+            }
+        }
+        catch { }
+    }
+
+    private void SaveSettings()
+    {
+        try
+        {
+            var cfg = new DesktopSettings
+            {
+                IsAmoled = _isAmoled,
+                FestiveSkin = _festiveSkin,
+                SnowAccumulate = _snowAccumulate
+            };
+            File.WriteAllText(_settingsPath, JsonSerializer.Serialize(cfg, new JsonSerializerOptions { WriteIndented = true }));
+        }
+        catch { }
+    }
+
+    private void ApplyFestiveChromeUi()
+    {
+        var isXmas = _festiveSkin == "christmas";
+        var isNy = _festiveSkin == "newyear";
+
+        TitleSantaHat.Visibility = isXmas ? Visibility.Visible : Visibility.Collapsed;
+        SplashSantaHat.Visibility = isXmas ? Visibility.Visible : Visibility.Collapsed;
+        TitleNewYearBadge.Visibility = isNy ? Visibility.Visible : Visibility.Collapsed;
+
+        BtnFestive.Content = isXmas ? "🎄" : isNy ? "🎆" : "✨";
+        BtnFestive.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString(
+            isXmas ? "#DC2626" : isNy ? "#FFD700" : "#1E2535"));
+
+        MenuSkinNone.Header = (_festiveSkin == "none" ? "✓ " : "   ") + "⚪  Tema Padrão (Sem efeito festivo)";
+        MenuSkinChristmas.Header = (isXmas ? "✓ " : "   ") + "🎄  Skin de Natal (Gorro + Neve)";
+        MenuSkinNewYear.Header = (isNy ? "✓ " : "   ") + "🎆  Ano Novo 2027 (Fogos + Champanhe)";
+        MenuSnowAccumulate.IsChecked = _snowAccumulate;
+        MenuSnowAccumulate.IsEnabled = isXmas;
+        MenuTriggerFireworks.IsEnabled = isNy;
+    }
+
+    private void BtnFestive_Click(object sender, RoutedEventArgs e)
+    {
+        ApplyFestiveChromeUi();
+        if (BtnFestive.ContextMenu is not null)
+        {
+            BtnFestive.ContextMenu.PlacementTarget = BtnFestive;
+            BtnFestive.ContextMenu.Placement = System.Windows.Controls.Primitives.PlacementMode.Bottom;
+            BtnFestive.ContextMenu.IsOpen = true;
+        }
+    }
+
+    private async void MenuSkinNone_Click(object sender, RoutedEventArgs e)
+    {
+        _festiveSkin = "none";
+        SaveSettings();
+        ApplyFestiveChromeUi();
+        await InjectFestiveAsync(forceWelcome: false);
+    }
+
+    private async void MenuSkinChristmas_Click(object sender, RoutedEventArgs e)
+    {
+        _festiveSkin = "christmas";
+        SaveSettings();
+        ApplyFestiveChromeUi();
+        await InjectFestiveAsync(forceWelcome: false);
+    }
+
+    private async void MenuSnowAccumulate_Click(object sender, RoutedEventArgs e)
+    {
+        _snowAccumulate = MenuSnowAccumulate.IsChecked;
+        SaveSettings();
+        ApplyFestiveChromeUi();
+        await InjectFestiveAsync(forceWelcome: false);
+    }
+
+    private async void MenuSkinNewYear_Click(object sender, RoutedEventArgs e)
+    {
+        _festiveSkin = "newyear";
+        SaveSettings();
+        ApplyFestiveChromeUi();
+        await InjectFestiveAsync(forceWelcome: true);
+    }
+
+    private async void MenuTriggerFireworks_Click(object sender, RoutedEventArgs e)
+    {
+        if (Browser.CoreWebView2 is null) return;
+        try { await Browser.CoreWebView2.ExecuteScriptAsync(FestiveInjector.BuildTriggerFireworksScript()); } catch { }
+    }
+
+    private async void TitleNewYearBadge_Click(object sender, MouseButtonEventArgs e)
+    {
+        if (Browser.CoreWebView2 is null) return;
+        try { await Browser.CoreWebView2.ExecuteScriptAsync(FestiveInjector.BuildTriggerFireworksScript()); } catch { }
     }
 
     private void UpdateHeaderState()
@@ -322,6 +487,7 @@ public partial class MainWindow : Window
     private async void BtnAmoled_Click(object sender, RoutedEventArgs e)
     {
         _isAmoled = !_isAmoled;
+        SaveSettings();
         Background = new SolidColorBrush(_isAmoled ? Colors.Black : (Color)ColorConverter.ConvertFromString("#0E1118"));
         await InjectPxbEnhancementsAsync();
     }
@@ -496,8 +662,202 @@ public partial class MainWindow : Window
         }
     }
 
+    // ── 1-CLICK AUTO-UPDATER WITH ON-SCREEN INFO ──
+    private void WireUpdateService()
+    {
+        _updateService.UpdateChecked += res => Dispatcher.Invoke(() => OnUpdateCheckedUi(res));
+        _updateService.DownloadProgressChanged += prog => Dispatcher.Invoke(() => OnUpdateProgressUi(prog));
+        _updateService.DownloadFinished += (ok, msg, _) => Dispatcher.Invoke(() => OnUpdateFinishedUi(ok, msg));
+        _updateService.ReadyToExitForUpdate += () => Dispatcher.Invoke(async () =>
+        {
+            await Task.Delay(1200);
+            Application.Current.Shutdown();
+        });
+    }
+
+    private void OnUpdateCheckedUi(UpdateCheckResult res)
+    {
+        _bannerAutoHideTimer?.Stop();
+
+        if (res.UpdateAvailable)
+        {
+            var mode = res.IsPortableMode ? "Portable" : "Full";
+            var sizePart = string.IsNullOrWhiteSpace(res.AssetSizeFormatted) ? "" : $" • {res.AssetSizeFormatted}";
+
+            BtnUpdate.Content = $"⬇ Atualizar v{res.LatestVersion}";
+            BtnUpdate.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#2E8A06"));
+            BtnUpdate.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#52D614"));
+            BtnUpdate.Foreground = Brushes.White;
+
+            BtnSidebarUpdate.Content = $"✨  Atualizar p/ v{res.LatestVersion} (1 Clique)";
+            BtnSidebarUpdate.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#243CAD08"));
+            BtnSidebarUpdate.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#8FF060"));
+
+            ShowUpdateBanner(
+                badge: "✨ NOVA VERSÃO",
+                badgeBg: "#283CAD08",
+                badgeFg: "#7EE84B",
+                message: $"PXB App v{res.LatestVersion} disponível ({mode}{sizePart}) — Você está na v{res.CurrentVersion}. Atualize em 1 clique!",
+                showInstall: true,
+                showNotes: true,
+                showProgress: false);
+
+            _updateToast ??= CreateUpdateToast();
+            _updateToast.ShowUpdate(res);
+            return;
+        }
+
+        BtnUpdate.Content = $"🔄 v{UpdateService.CurrentAppVersion}";
+        BtnUpdate.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#161B26"));
+        BtnUpdate.BorderBrush = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#1E2535"));
+        BtnUpdate.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#E4E8F0"));
+
+        BtnSidebarUpdate.Content = $"🔄  Atualizar PXB (v{UpdateService.CurrentAppVersion})";
+        BtnSidebarUpdate.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#161B26"));
+        BtnSidebarUpdate.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString("#CBD5E1"));
+
+        if (!res.IsAutomatic)
+        {
+            ShowUpdateBanner(
+                badge: res.Error ? "⚠ AVISO" : "✓ ATUALIZADO",
+                badgeBg: res.Error ? "#33F59E0B" : "#223CAD08",
+                badgeFg: res.Error ? "#FCD34D" : "#7EE84B",
+                message: res.StatusMessage,
+                showInstall: false,
+                showNotes: true,
+                showProgress: false,
+                autoHideSeconds: 6);
+        }
+    }
+
+    private void OnUpdateProgressUi(UpdateProgressInfo progress)
+    {
+        _bannerAutoHideTimer?.Stop();
+        BtnUpdate.Content = $"⬇ {progress.Percent}%";
+        BtnUpdate.IsEnabled = false;
+        BtnSidebarUpdate.Content = $"⏳  Baixando ({progress.Percent}%)...";
+        BtnSidebarUpdate.IsEnabled = false;
+
+        ShowUpdateBanner(
+            badge: $"⬇ {progress.Percent}%",
+            badgeBg: "#283CAD08",
+            badgeFg: "#7EE84B",
+            message: progress.StageText,
+            showInstall: false,
+            showNotes: false,
+            showProgress: true);
+        UpdateBannerProgress.Value = Math.Clamp(progress.Percent, 0, 100);
+
+        _updateToast?.UpdateDownloadProgress(progress);
+    }
+
+    private void OnUpdateFinishedUi(bool ok, string message)
+    {
+        BtnUpdate.IsEnabled = true;
+        BtnSidebarUpdate.IsEnabled = true;
+        ShowUpdateBanner(
+            badge: ok ? "✓ INSTALANDO" : "✕ ERRO",
+            badgeBg: ok ? "#283CAD08" : "#33EF4444",
+            badgeFg: ok ? "#7EE84B" : "#FCA5A5",
+            message: message,
+            showInstall: !ok && (_updateService.LatestResult?.UpdateAvailable ?? false),
+            showNotes: true,
+            showProgress: ok);
+        if (ok) UpdateBannerProgress.Value = 100;
+
+        _updateToast?.NotifyDownloadFinished(ok, message);
+    }
+
+    private UpdateToastWindow CreateUpdateToast()
+    {
+        var toast = new UpdateToastWindow();
+        toast.InstallNowRequested += info => _ = _updateService.DownloadAndInstallAsync(info.DownloadUrl, info.AssetName);
+        toast.ViewNotesRequested += () => _updateService.OpenReleasePage(_updateService.LatestResult?.ReleaseUrl);
+        return toast;
+    }
+
+    private void ShowUpdateBanner(
+        string badge, string badgeBg, string badgeFg, string message,
+        bool showInstall, bool showNotes, bool showProgress, int autoHideSeconds = 0)
+    {
+        TxtUpdateBannerBadge.Text = badge;
+        UpdateBannerBadge.Background = new SolidColorBrush((Color)ColorConverter.ConvertFromString(badgeBg));
+        TxtUpdateBannerBadge.Foreground = new SolidColorBrush((Color)ColorConverter.ConvertFromString(badgeFg));
+        TxtUpdateBannerInfo.Text = message;
+        BtnBannerInstall.Visibility = showInstall ? Visibility.Visible : Visibility.Collapsed;
+        BtnBannerNotes.Visibility = showNotes ? Visibility.Visible : Visibility.Collapsed;
+        UpdateBannerProgressWrap.Visibility = showProgress ? Visibility.Visible : Visibility.Collapsed;
+        UpdateBanner.Visibility = Visibility.Visible;
+
+        _bannerAutoHideTimer?.Stop();
+        if (autoHideSeconds > 0)
+        {
+            _bannerAutoHideTimer = new System.Windows.Threading.DispatcherTimer
+            {
+                Interval = TimeSpan.FromSeconds(autoHideSeconds)
+            };
+            _bannerAutoHideTimer.Tick += (_, _) =>
+            {
+                _bannerAutoHideTimer.Stop();
+                UpdateBanner.Visibility = Visibility.Collapsed;
+            };
+            _bannerAutoHideTimer.Start();
+        }
+    }
+
+    private async Task HandleOneClickUpdateAsync()
+    {
+        if (_updateService.IsDownloading) return;
+
+        // Se já sabe que existe atualização disponível, 1 clique já baixa e instala direto!
+        if (_updateService.LatestResult is { UpdateAvailable: true } ready)
+        {
+            await _updateService.DownloadAndInstallAsync(ready.DownloadUrl, ready.AssetName);
+            return;
+        }
+
+        // Caso contrário, consulta imediatamente exibindo o status ao vivo na tela
+        BtnUpdate.Content = "⏳ Verificando...";
+        BtnUpdate.IsEnabled = false;
+        ShowUpdateBanner(
+            badge: "⏳ BUSCANDO",
+            badgeBg: "#2438BDF8",
+            badgeFg: "#7DD3FC",
+            message: $"Consultando GitHub Releases para o PXB App (versão atual: v{UpdateService.CurrentAppVersion})...",
+            showInstall: false,
+            showNotes: false,
+            showProgress: false);
+
+        await _updateService.CheckForUpdatesAsync(isAutomatic: false);
+        BtnUpdate.IsEnabled = true;
+    }
+
+    private async void BtnUpdate_Click(object sender, RoutedEventArgs e)
+    {
+        await HandleOneClickUpdateAsync();
+    }
+
+    private async void BtnBannerInstall_Click(object sender, RoutedEventArgs e)
+    {
+        if (_updateService.IsDownloading) return;
+        await _updateService.DownloadAndInstallAsync();
+    }
+
+    private void BtnBannerNotes_Click(object sender, RoutedEventArgs e)
+    {
+        _updateService.OpenReleasePage(_updateService.LatestResult?.ReleaseUrl);
+    }
+
+    private void BtnBannerClose_Click(object sender, RoutedEventArgs e)
+    {
+        _bannerAutoHideTimer?.Stop();
+        UpdateBanner.Visibility = Visibility.Collapsed;
+    }
+
     private void Window_Closed(object? sender, EventArgs e)
     {
+        _updateToast?.Close();
+        _updateService.Dispose();
         _mobileServer.Dispose();
     }
 }

@@ -7,6 +7,7 @@
     <UseWPF>true</UseWPF>
     <RootNamespace>PXB.Desktop</RootNamespace>
     <AssemblyName>PXBDesktop</AssemblyName>
+    <Version>1.1.0</Version>
     <ApplicationIcon>..\assets\pxb.ico</ApplicationIcon>
   </PropertyGroup>
 
@@ -18,5 +19,8 @@
   <ItemGroup>
     <Resource Include="..\assets\PXB.png" Link="Assets\PXB.png" />
     <Resource Include="..\assets\pxb.ico" Link="Assets\pxb.ico" />
+    <EmbeddedResource Include="..\PXB.Web\wwwroot\css\festive.css" LogicalName="PXB.Desktop.Assets.festive.css" />
+    <EmbeddedResource Include="..\PXB.Web\wwwroot\js\festive.js" LogicalName="PXB.Desktop.Assets.festive.js" />
+    <EmbeddedResource Include="..\assets\PXB.png" LogicalName="PXB.Desktop.Assets.PXB.png" />
   </ItemGroup>
 </Project>

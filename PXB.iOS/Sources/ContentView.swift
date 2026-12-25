@@ -22,13 +22,36 @@ struct ContentView: View {
                     }
                 }
 
-                Text("PXB")
-                    .font(.system(size: 16, weight: .black))
-                    .foregroundColor(xboxGreen)
-                    .onTapGesture {
-                        activeTab = 0
-                        store.load("https://www.portalxbox.com.br/")
+                ZStack(alignment: .topLeading) {
+                    Text("PXB")
+                        .font(.system(size: 16, weight: .black))
+                        .foregroundColor(xboxGreen)
+                        .onTapGesture {
+                            activeTab = 0
+                            store.load("https://www.portalxbox.com.br/")
+                        }
+
+                    if store.festiveSkin == "christmas" {
+                        SantaHatView()
+                            .frame(width: 22, height: 18)
+                            .rotationEffect(.degrees(-16))
+                            .offset(x: -8, y: -11)
+                            .allowsHitTesting(false)
                     }
+                }
+
+                if store.festiveSkin == "newyear" {
+                    Button(action: { store.triggerFireworks() }) {
+                        Text("🥂 2027")
+                            .font(.system(size: 10.5, weight: .bold))
+                            .foregroundColor(Color(red: 1.0, green: 0.95, blue: 0.69))
+                            .padding(.horizontal, 7)
+                            .padding(.vertical, 3)
+                            .background(Color.yellow.opacity(0.18))
+                            .overlay(Capsule().stroke(Color.yellow.opacity(0.6), lineWidth: 1))
+                            .clipShape(Capsule())
+                    }
+                }
 
                 VStack(alignment: .leading, spacing: 1) {
                     Text(store.pageTitle)
@@ -67,6 +90,35 @@ struct ContentView: View {
                     .tint(xboxGreen)
             }
 
+            if let banner = store.updateBannerText {
+                HStack(spacing: 8) {
+                    Text(banner)
+                        .font(.system(size: 12, weight: .semibold))
+                        .foregroundColor(.white)
+                        .lineLimit(2)
+                    Spacer()
+                    if store.updateAvailable, let url = URL(string: store.updateDownloadUrl) {
+                        Button("⬇ Atualizar") {
+                            UIApplication.shared.open(url)
+                        }
+                        .font(.system(size: 11.5, weight: .bold))
+                        .padding(.horizontal, 10)
+                        .padding(.vertical, 5)
+                        .background(xboxGreen)
+                        .foregroundColor(.white)
+                        .clipShape(Capsule())
+                    }
+                    Button(action: { store.updateBannerText = nil }) {
+                        Image(systemName: "xmark")
+                            .font(.system(size: 11, weight: .bold))
+                            .foregroundColor(.gray)
+                    }
+                }
+                .padding(.horizontal, 12)
+                .padding(.vertical, 8)
+                .background(Color(red: 0.08, green: 0.13, blue: 0.09))
+            }
+
             PxbWebView(store: store)
                 .ignoresSafeArea(.container, edges: [])
 
@@ -94,6 +146,9 @@ struct ContentView: View {
         .background(store.isAmoled ? Color.black : bgMain)
         .sheet(isPresented: $showMenuSheet) {
             menuSheetView
+        }
+        .onAppear {
+            store.checkForUpdates(manual: false)
         }
     }
 
@@ -144,6 +199,50 @@ struct ContentView: View {
                     navRow("🏆  Ranking Gamerscore", "https://www.portalxbox.com.br/ranking/")
                 }
 
+                Section("Atualização do App (v\(PxbWebStore.currentVersion))") {
+                    if store.updateAvailable, let url = URL(string: store.updateDownloadUrl) {
+                        Button("⬇ Atualizar para v\(store.latestVersion) (1 Toque)") {
+                            showMenuSheet = false
+                            UIApplication.shared.open(url)
+                        }
+                        .foregroundColor(xboxGreen)
+                    } else {
+                        Button("🔄 Verificar Atualização (v\(PxbWebStore.currentVersion))") {
+                            showMenuSheet = false
+                            store.checkForUpdates(manual: true)
+                        }
+                        .foregroundColor(.white)
+                    }
+                }
+
+                Section("Temas Festivos (Natal & 2027)") {
+                    Picker("Skin Festiva", selection: Binding(
+                        get: { store.festiveSkin },
+                        set: { store.setFestiveSkin($0) }
+                    )) {
+                        Text("Padrão").tag("none")
+                        Text("🎄 Natal").tag("christmas")
+                        Text("🎆 2027").tag("newyear")
+                    }
+                    .pickerStyle(.segmented)
+
+                    if store.festiveSkin == "christmas" {
+                        Toggle("❄️ Acumular neve no rodapé", isOn: Binding(
+                            get: { store.snowAccumulate },
+                            set: { store.setSnowAccumulate($0) }
+                        ))
+                        .tint(xboxGreen)
+                    }
+
+                    if store.festiveSkin == "newyear" {
+                        Button("🎇 Soltar Fogos de Artifício Agora") {
+                            showMenuSheet = false
+                            store.triggerFireworks()
+                        }
+                        .foregroundColor(Color(red: 1.0, green: 0.85, blue: 0.25))
+                    }
+                }
+
                 Section("Aparência") {
                     Toggle("Tema AMOLED Preto Puro", isOn: Binding(
                         get: { store.isAmoled },
@@ -170,5 +269,29 @@ struct ContentView: View {
             store.load(url)
         }
         .foregroundColor(.white)
+    }
+}
+
+private struct SantaHatView: View {
+    var body: some View {
+        ZStack {
+            Path { p in
+                p.move(to: CGPoint(x: 4, y: 13))
+                p.addCurve(to: CGPoint(x: 18, y: 4), control1: CGPoint(x: 5, y: 4), control2: CGPoint(x: 12, y: 1))
+                p.addCurve(to: CGPoint(x: 16, y: 13), control1: CGPoint(x: 20, y: 7), control2: CGPoint(x: 19, y: 11))
+                p.closeSubpath()
+            }
+            .fill(Color(red: 0.85, green: 0.08, blue: 0.14))
+
+            Circle()
+                .fill(Color.white)
+                .frame(width: 5, height: 5)
+                .position(x: 19, y: 9)
+
+            Capsule()
+                .fill(Color.white)
+                .frame(width: 16, height: 4.5)
+                .position(x: 10.5, y: 14)
+        }
     }
 }

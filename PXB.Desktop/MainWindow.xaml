@@ -20,6 +20,7 @@
       <Grid.RowDefinitions>
         <RowDefinition Height="46"/>
         <RowDefinition Height="2"/>
+        <RowDefinition Height="Auto"/>
         <RowDefinition Height="*"/>
       </Grid.RowDefinitions>
 
@@ -36,7 +37,43 @@
                     WindowChrome.IsHitTestVisibleInChrome="True">
           <Button x:Name="BtnToggleSidebar" Content="☰" Style="{StaticResource TopIconButton}"
                   ToolTip="Mostrar/Ocultar barra lateral" Click="BtnToggleSidebar_Click" Margin="0,0,8,0"/>
-          <Image Source="pack://application:,,,/Assets/PXB.png" Height="22" Margin="2,0,10,0" VerticalAlignment="Center"/>
+          <Grid Margin="4,0,10,0" VerticalAlignment="Center" ClipToBounds="False">
+            <Image Source="pack://application:,,,/Assets/PXB.png" Height="22" VerticalAlignment="Center"/>
+            <!-- Gorro de Papai Noel no logo do PXB (Skin de Natal) -->
+            <Viewbox x:Name="TitleSantaHat" Width="24" Height="20" HorizontalAlignment="Left" VerticalAlignment="Top"
+                     Margin="-8,-10,0,0" IsHitTestVisible="False" Visibility="Collapsed">
+              <Canvas Width="64" Height="54" RenderTransformOrigin="0.6,0.75">
+                <Canvas.RenderTransform>
+                  <RotateTransform Angle="-16"/>
+                </Canvas.RenderTransform>
+                <Path Data="M13,38 C16,14 34,3 52,13 C57,16 59,23 55,28 C51,22 43,20 38,25 C44,28 49,33 50,39 Z"
+                      Stroke="#7A0710" StrokeThickness="1.5" StrokeLineJoin="Round">
+                  <Path.Fill>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                      <GradientStop Color="#FF3B47" Offset="0"/>
+                      <GradientStop Color="#D41422" Offset="0.6"/>
+                      <GradientStop Color="#8B0912" Offset="1"/>
+                    </LinearGradientBrush>
+                  </Path.Fill>
+                </Path>
+                <Ellipse Canvas.Left="49.5" Canvas.Top="20.5" Width="13" Height="13" Fill="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1.2"/>
+                <Path Data="M9,39 C9,34 15,33 21,34.5 C26,32.5 34,32.5 40,34.5 C46,33 53,34 53,39.5 C53,45 46,46.5 40,45 C34,47 26,47 20,45 C14,46.5 9,44.5 9,39 Z"
+                      Fill="#FFFFFF" Stroke="#CBD5E1" StrokeThickness="1.2"/>
+              </Canvas>
+            </Viewbox>
+          </Grid>
+          <Border x:Name="TitleNewYearBadge" Visibility="Collapsed" Margin="-4,0,10,0" Padding="7,2"
+                  CornerRadius="99" BorderBrush="#AAFFD700" BorderThickness="1" VerticalAlignment="Center"
+                  Cursor="Hand" ToolTip="Feliz 2027! Clique para soltar fogos de artifício"
+                  MouseLeftButtonUp="TitleNewYearBadge_Click">
+            <Border.Background>
+              <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                <GradientStop Color="#38FFD700" Offset="0"/>
+                <GradientStop Color="#283CAD08" Offset="1"/>
+              </LinearGradientBrush>
+            </Border.Background>
+            <TextBlock Text="🥂 2027" Foreground="#FFF3B0" FontSize="10.5" FontWeight="Bold"/>
+          </Border>
           <Button x:Name="BtnBack" Content="←" Style="{StaticResource TopIconButton}" ToolTip="Voltar (Alt+←)" Click="BtnBack_Click" Margin="0,0,4,0"/>
           <Button x:Name="BtnForward" Content="→" Style="{StaticResource TopIconButton}" ToolTip="Avançar (Alt+→)" Click="BtnForward_Click" Margin="0,0,4,0"/>
           <Button x:Name="BtnRefresh" Content="⟳" Style="{StaticResource TopIconButton}" ToolTip="Atualizar (F5)" Click="BtnRefresh_Click" Margin="0,0,10,0"/>
@@ -61,6 +98,9 @@
         <!-- Right Quick Tools + Window Controls -->
         <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center"
                     WindowChrome.IsHitTestVisibleInChrome="True">
+          <Button x:Name="BtnUpdate" Content="🔄 v1.1.0" Style="{StaticResource TopIconButton}"
+                  Width="Auto" Padding="9,0" Margin="0,0,6,0" FontSize="11" FontWeight="SemiBold"
+                  ToolTip="Verificar ou instalar atualização do PXB em 1 clique" Click="BtnUpdate_Click"/>
           <Button x:Name="BtnModeToggle" Content="⚡ Modo Leitor" Style="{StaticResource TopIconButton}"
                   Width="Auto" Padding="10,0" Margin="0,0,6,0" FontSize="11.5" FontWeight="SemiBold"
                   ToolTip="Alternar entre Fórum Oficial (Logado) e App Leitor Rápido" Click="BtnModeToggle_Click"/>
@@ -70,6 +110,19 @@
                   ToolTip="Diminuir fonte" Click="BtnZoomOut_Click" Margin="0,0,4,0" FontSize="11"/>
           <Button x:Name="BtnZoomIn" Content="A+" Style="{StaticResource TopIconButton}"
                   ToolTip="Aumentar fonte" Click="BtnZoomIn_Click" Margin="0,0,4,0" FontSize="11"/>
+          <Button x:Name="BtnFestive" Content="🎄" Style="{StaticResource TopIconButton}"
+                  ToolTip="Skins Festivas (Natal &amp; Ano Novo 2027)" Click="BtnFestive_Click" Margin="0,0,4,0">
+            <Button.ContextMenu>
+              <ContextMenu x:Name="FestiveMenu" Background="#131720" Foreground="#E4E8F0" BorderBrush="#263044" BorderThickness="1">
+                <MenuItem x:Name="MenuSkinNone" Header="⚪  Tema Padrão (Sem efeito festivo)" Click="MenuSkinNone_Click"/>
+                <MenuItem x:Name="MenuSkinChristmas" Header="🎄  Skin de Natal (Gorro + Neve)" Click="MenuSkinChristmas_Click"/>
+                <MenuItem x:Name="MenuSnowAccumulate" Header="❄️  Acumular neve no rodapé (Chão)" IsCheckable="True" IsChecked="True" Click="MenuSnowAccumulate_Click"/>
+                <Separator Background="#1E2535"/>
+                <MenuItem x:Name="MenuSkinNewYear" Header="🎆  Ano Novo 2027 (Fogos + Champanhe)" Click="MenuSkinNewYear_Click"/>
+                <MenuItem x:Name="MenuTriggerFireworks" Header="🎇  Soltar fogos de artifício agora" Click="MenuTriggerFireworks_Click"/>
+              </ContextMenu>
+            </Button.ContextMenu>
+          </Button>
           <Button x:Name="BtnAmoled" Content="◐" Style="{StaticResource TopIconButton}"
                   ToolTip="Alternar tema AMOLED preto puro" Click="BtnAmoled_Click" Margin="0,0,4,0"/>
           <Button x:Name="BtnMobilePreview" Content="📱" Style="{StaticResource TopIconButton}"
@@ -85,8 +138,49 @@
       <ProgressBar x:Name="LoadBar" Grid.Row="1" Height="2" Minimum="0" Maximum="100" Value="0"
                    Background="#131720" Foreground="#3CAD08" BorderThickness="0" IsIndeterminate="False" Visibility="Collapsed"/>
 
+      <!-- ON-SCREEN UPDATE INFO BAR (1-CLICK UPDATER) -->
+      <Border x:Name="UpdateBanner" Grid.Row="2" Visibility="Collapsed"
+              Background="#141E17" BorderBrush="#443CAD08" BorderThickness="0,0,0,1" Padding="14,8">
+        <Grid>
+          <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+          </Grid.RowDefinitions>
+          <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="Auto"/>
+            <ColumnDefinition Width="*"/>
+            <ColumnDefinition Width="Auto"/>
+          </Grid.ColumnDefinitions>
+
+          <Border x:Name="UpdateBannerBadge" Grid.Row="0" Grid.Column="0" CornerRadius="999" Padding="8,2"
+                  Background="#283CAD08" BorderBrush="#773CAD08" BorderThickness="1" VerticalAlignment="Center" Margin="0,0,10,0">
+            <TextBlock x:Name="TxtUpdateBannerBadge" Text="✨ ATUALIZAÇÃO" Foreground="#7EE84B" FontSize="10" FontWeight="Bold"/>
+          </Border>
+
+          <TextBlock x:Name="TxtUpdateBannerInfo" Grid.Row="0" Grid.Column="1"
+                     Text="Verificando atualizações do PXB App..."
+                     Foreground="#E4E8F0" FontSize="12" FontWeight="SemiBold"
+                     VerticalAlignment="Center" TextTrimming="CharacterEllipsis" Margin="0,0,12,0"/>
+
+          <StackPanel Grid.Row="0" Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center">
+            <Button x:Name="BtnBannerInstall" Content="⬇ Atualizar em 1 Clique" Style="{StaticResource GreenCtaButton}"
+                    Padding="12,5" FontSize="11.5" Margin="0,0,6,0" Visibility="Collapsed" Click="BtnBannerInstall_Click"/>
+            <Button x:Name="BtnBannerNotes" Content="📋 Novidades" Style="{StaticResource TopIconButton}"
+                    Width="Auto" Height="28" Padding="9,0" FontSize="11" Margin="0,0,6,0" Visibility="Collapsed" Click="BtnBannerNotes_Click"/>
+            <Button Content="✕" Style="{StaticResource TopIconButton}" Width="28" Height="28" FontSize="11"
+                    ToolTip="Ocultar aviso" Click="BtnBannerClose_Click"/>
+          </StackPanel>
+
+          <Border x:Name="UpdateBannerProgressWrap" Grid.Row="1" Grid.ColumnSpan="3" Visibility="Collapsed"
+                  Height="5" CornerRadius="3" Background="#22FFFFFF" Margin="0,7,0,0" ClipToBounds="True">
+            <ProgressBar x:Name="UpdateBannerProgress" Minimum="0" Maximum="100" Value="0" Height="5"
+                         BorderThickness="0" Background="Transparent" Foreground="#3CAD08"/>
+          </Border>
+        </Grid>
+      </Border>
+
       <!-- BODY: SIDEBAR + WEBVIEW -->
-      <Grid Grid.Row="2">
+      <Grid Grid.Row="3">
         <Grid.ColumnDefinitions>
           <ColumnDefinition x:Name="SidebarCol" Width="244"/>
           <ColumnDefinition Width="*"/>
@@ -129,6 +223,9 @@
             <!-- Bottom Actions -->
             <Border Grid.Row="1" BorderBrush="#1E2535" BorderThickness="0,1,0,0" Padding="12">
               <StackPanel>
+                <Button x:Name="BtnSidebarUpdate" Content="🔄  Atualizar PXB (v1.1.0)" Style="{StaticResource SideNavButton}"
+                        HorizontalContentAlignment="Center" Background="#161B26" Margin="0,0,0,8"
+                        Click="BtnUpdate_Click"/>
                 <Button Content="📱 Abrir no Celular (QR Code)" Style="{StaticResource GreenCtaButton}"
                         Click="BtnOpenMobileQr_Click" Margin="0,0,0,8"/>
 
@@ -165,7 +262,22 @@
           <!-- Startup overlay while WebView2 initializes -->
           <Border x:Name="SplashOverlay" Background="#0E1118">
             <StackPanel HorizontalAlignment="Center" VerticalAlignment="Center">
-              <Image Source="pack://application:,,,/Assets/PXB.png" Height="56" Margin="0,0,0,16"/>
+              <Grid HorizontalAlignment="Center" Margin="0,0,0,16" ClipToBounds="False">
+                <Image Source="pack://application:,,,/Assets/PXB.png" Height="56"/>
+                <Viewbox x:Name="SplashSantaHat" Width="46" Height="38" HorizontalAlignment="Left" VerticalAlignment="Top"
+                         Margin="-14,-18,0,0" IsHitTestVisible="False" Visibility="Collapsed">
+                  <Canvas Width="64" Height="54" RenderTransformOrigin="0.6,0.75">
+                    <Canvas.RenderTransform>
+                      <RotateTransform Angle="-16"/>
+                    </Canvas.RenderTransform>
+                    <Path Data="M13,38 C16,14 34,3 52,13 C57,16 59,23 55,28 C51,22 43,20 38,25 C44,28 49,33 50,39 Z"
+                          Fill="#D41422" Stroke="#7A0710" StrokeThickness="1.5"/>
+                    <Ellipse Canvas.Left="49.5" Canvas.Top="20.5" Width="13" Height="13" Fill="#F8FAFC" Stroke="#CBD5E1" StrokeThickness="1.2"/>
+                    <Path Data="M9,39 C9,34 15,33 21,34.5 C26,32.5 34,32.5 40,34.5 C46,33 53,34 53,39.5 C53,45 46,46.5 40,45 C34,47 26,47 20,45 C14,46.5 9,44.5 9,39 Z"
+                          Fill="#FFFFFF" Stroke="#CBD5E1" StrokeThickness="1.2"/>
+                  </Canvas>
+                </Viewbox>
+              </Grid>
               <TextBlock Text="Carregando Portal Xbox..." Foreground="#8A95AB" FontSize="13.5" HorizontalAlignment="Center"/>
             </StackPanel>
           </Border>

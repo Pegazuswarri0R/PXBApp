@@ -9,8 +9,25 @@ final class PxbWebStore: ObservableObject {
     @Published var isLoggedIn: Bool = false
     @Published var username: String = ""
     @Published var isAmoled: Bool = UserDefaults.standard.bool(forKey: "pxb_amoled")
+    @Published var festiveSkin: String = UserDefaults.standard.string(forKey: "pxb_festive_skin") ?? PxbWebStore.defaultSeasonalSkin()
+    @Published var snowAccumulate: Bool = UserDefaults.standard.object(forKey: "pxb_snow_accumulate") as? Bool ?? true
+    @Published var updateBannerText: String? = nil
+    @Published var updateAvailable: Bool = false
+    @Published var latestVersion: String = "1.1.0"
+    @Published var updateDownloadUrl: String = "https://github.com/Pegazuswarri0R/PXBApp/releases/latest"
+
+    static let currentVersion = "1.1.0"
 
     weak var webView: WKWebView?
+
+    static func defaultSeasonalSkin() -> String {
+        let comps = Calendar.current.dateComponents([.month, .day], from: Date())
+        let m = comps.month ?? 1
+        let d = comps.day ?? 1
+        if m == 12 && d <= 28 { return "christmas" }
+        if (m == 12 && d >= 29) || (m == 1 && d <= 6) { return "newyear" }
+        return "none"
+    }
 
     func load(_ urlString: String) {
         guard let url = URL(string: urlString) else { return }
@@ -29,6 +46,78 @@ final class PxbWebStore: ObservableObject {
         isAmoled.toggle()
         UserDefaults.standard.set(isAmoled, forKey: "pxb_amoled")
         webView?.evaluateJavaScript(PxbWebView.injectionScript(amoled: isAmoled), completionHandler: nil)
+    }
+
+    func setFestiveSkin(_ skin: String) {
+        let forceWelcome = (skin == "newyear" && festiveSkin != "newyear")
+        festiveSkin = skin
+        UserDefaults.standard.set(skin, forKey: "pxb_festive_skin")
+        webView?.evaluateJavaScript(
+            PxbWebView.festiveScript(skin: festiveSkin, snowAccumulate: snowAccumulate, forceWelcome: forceWelcome),
+            completionHandler: nil
+        )
+    }
+
+    func setSnowAccumulate(_ enabled: Bool) {
+        snowAccumulate = enabled
+        UserDefaults.standard.set(enabled, forKey: "pxb_snow_accumulate")
+        webView?.evaluateJavaScript(
+            PxbWebView.festiveScript(skin: festiveSkin, snowAccumulate: snowAccumulate, forceWelcome: false),
+            completionHandler: nil
+        )
+    }
+
+    func triggerFireworks() {
+        webView?.evaluateJavaScript("if(window.PXBFestive){window.PXBFestive.triggerFireworks('welcome',true);}", completionHandler: nil)
+    }
+
+    func checkForUpdates(manual: Bool = false) {
+        if manual {
+            DispatchQueue.main.async {
+                self.updateBannerText = "⏳ Verificando atualizações (v\(Self.currentVersion))..."
+            }
+        }
+        guard let url = URL(string: "https://api.github.com/repos/Pegazuswarri0R/PXBApp/releases/latest") else { return }
+        var req = URLRequest(url: url)
+        req.setValue("PXBApp-iOS/\(Self.currentVersion)", forHTTPHeaderField: "User-Agent")
+        req.setValue("application/vnd.github+json", forHTTPHeaderField: "Accept")
+
+        URLSession.shared.dataTask(with: req) { data, _, _ in
+            guard let data = data,
+                  let json = try? JSONSerialization.jsonObject(with: data) as? [String: Any] else {
+                if manual {
+                    DispatchQueue.main.async {
+                        self.updateBannerText = "Não foi possível consultar atualizações agora."
+                    }
+                }
+                return
+            }
+
+            let tag = ((json["tag_name"] as? String) ?? Self.currentVersion).trimmingCharacters(in: CharacterSet(charactersIn: "vV"))
+            let htmlUrl = (json["html_url"] as? String) ?? "https://github.com/Pegazuswarri0R/PXBApp/releases/latest"
+            var ipaUrl = htmlUrl
+            if let assets = json["assets"] as? [[String: Any]] {
+                for a in assets {
+                    if let name = a["name"] as? String, name.lowercased().hasSuffix(".ipa"),
+                       let dl = a["browser_download_url"] as? String {
+                        ipaUrl = dl
+                        break
+                    }
+                }
+            }
+
+            let isNewer = tag.compare(Self.currentVersion, options: .numeric) == .orderedDescending
+            DispatchQueue.main.async {
+                self.latestVersion = tag
+                self.updateAvailable = isNewer
+                self.updateDownloadUrl = ipaUrl
+                if isNewer {
+                    self.updateBannerText = "✨ PXB v\(tag) disponível! Toque em Atualizar."
+                } else if manual {
+                    self.updateBannerText = "✓ PXB v\(Self.currentVersion) já está atualizado!"
+                }
+            }
+        }.resume()
     }
 }
 
@@ -99,6 +188,39 @@ struct PxbWebView: UIViewRepresentable {
         """
     }
 
+    static func festiveScript(skin: String, snowAccumulate: Bool, forceWelcome: Bool) -> String {
+        let css = (Bundle.main.url(forResource: "festive", withExtension: "css")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }) ?? ""
+        let js = (Bundle.main.url(forResource: "festive", withExtension: "js")
+            .flatMap { try? String(contentsOf: $0, encoding: .utf8) }) ?? ""
+        let logoUri: String = {
+            guard let url = Bundle.main.url(forResource: "pxb-logo", withExtension: "png"),
+                  let data = try? Data(contentsOf: url) else { return "" }
+            return "data:image/png;base64," + data.base64EncodedString()
+        }()
+
+        return """
+        (function(){
+          try {
+            let fst = document.getElementById('pxb-festive-style');
+            if (!fst) { fst = document.createElement('style'); fst.id = 'pxb-festive-style'; document.head.appendChild(fst); }
+            fst.textContent = \(String(reflecting: css));
+            if (!window.PXBFestive) {
+              \(js)
+            }
+            if (window.PXBFestive) {
+              window.PXBFestive.apply({
+                skin: \(String(reflecting: skin)),
+                snowAccumulate: \(snowAccumulate ? "true" : "false"),
+                logoUrl: \(String(reflecting: logoUri)),
+                forceWelcome: \(forceWelcome ? "true" : "false")
+              });
+            }
+          } catch(e) {}
+        })();
+        """
+    }
+
     final class Coordinator: NSObject, WKNavigationDelegate, WKScriptMessageHandler {
         let store: PxbWebStore
         init(store: PxbWebStore) { self.store = store }
@@ -124,6 +246,10 @@ struct PxbWebView: UIViewRepresentable {
             }
             if webView.url?.host?.hasSuffix("portalxbox.com.br") == true {
                 webView.evaluateJavaScript(PxbWebView.injectionScript(amoled: store.isAmoled), completionHandler: nil)
+                webView.evaluateJavaScript(
+                    PxbWebView.festiveScript(skin: store.festiveSkin, snowAccumulate: store.snowAccumulate, forceWelcome: false),
+                    completionHandler: nil
+                )
             }
         }
 

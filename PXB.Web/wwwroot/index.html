@@ -16,6 +16,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="/css/pxb-app.css" />
+  <link rel="stylesheet" href="/css/festive.css" />
 </head>
 <body>
   <div class="app-shell">
@@ -23,7 +24,9 @@
     <aside class="sidebar" id="sidebar" aria-label="Navegação principal">
       <div class="sidebar-brand">
         <button class="brand-btn" data-nav="home" title="Voltar para Home">
-          <img src="/icons/pxb-logo.png" alt="Portal Xbox" class="brand-logo" />
+          <span class="pxb-logo-wrap">
+            <img src="/icons/pxb-logo.png" alt="Portal Xbox" class="brand-logo" />
+          </span>
           <div class="brand-text">
             <span class="brand-title">PORTAL XBOX</span>
             <span class="brand-sub">Comunidade PXB</span>
@@ -89,6 +92,9 @@
       </div>
 
       <div class="sidebar-footer">
+        <button class="btn-icon-text" id="btnUpdateSide" title="Verificar ou instalar atualização em 1 clique" style="margin-bottom:8px;">
+          <span>🔄</span><span id="btnUpdateSideText">Atualizar PXB (v1.1.0)</span>
+        </button>
         <button class="btn-icon-text" id="btnSettingsSide" title="Preferências de leitura">
           <span>⚙️</span><span>Aparência & Leitura</span>
         </button>
@@ -104,7 +110,9 @@
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
           </button>
           <button class="mobile-brand" id="mobileBrandBtn" data-nav="home">
-            <img src="/icons/pxb-logo.png" alt="PXB" />
+            <span class="pxb-logo-wrap pxb-logo-wrap--sm">
+              <img src="/icons/pxb-logo.png" alt="PXB" />
+            </span>
           </button>
           <div class="topbar-title-wrap">
             <h1 class="topbar-title" id="topbarTitle">Portal Xbox</h1>
@@ -113,6 +121,7 @@
         </div>
 
         <div class="topbar-actions">
+          <button class="icon-btn" id="btnFestive" aria-label="Tema Festivo" title="Alternar Skin Festiva (Natal / Ano Novo 2027)">✨</button>
           <button class="icon-btn" id="btnSearch" aria-label="Buscar" title="Buscar (Ctrl+K)">
             <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="11" r="8"/><path d="M21 21l-4.35-4.35"/></svg>
           </button>
@@ -125,6 +134,19 @@
           <button class="btn-install" id="btnInstallPwa" hidden>Instalar App</button>
         </div>
       </header>
+
+      <!-- ON-SCREEN UPDATE INFO BAR (1-CLICK UPDATER) -->
+      <div class="update-banner" id="updateBanner" hidden>
+        <div class="update-banner-left">
+          <span class="update-badge" id="updateBadge">✨ ATUALIZAÇÃO</span>
+          <span class="update-msg" id="updateMsg">Verificando atualizações do PXB App...</span>
+        </div>
+        <div class="update-banner-actions">
+          <button class="btn btn-green btn-sm" id="btnUpdateAction" hidden>⬇ Atualizar (1 Clique)</button>
+          <a class="btn btn-ghost btn-sm" id="btnUpdateNotes" href="https://github.com/Pegazuswarri0R/PXBApp/releases/latest" target="_blank" rel="noopener" hidden>📋 Novidades</a>
+          <button class="icon-btn" id="btnUpdateClose" aria-label="Fechar aviso" style="width:30px;height:30px;">✕</button>
+        </div>
+      </div>
 
       <!-- PULL TO REFRESH INDICATOR -->
       <div class="ptr-bar" id="ptrBar">
@@ -211,6 +233,37 @@
 
         <div class="setting-row">
           <div>
+            <div class="setting-name">Skin Festiva</div>
+            <div class="setting-desc">Natal (gorro + neve) ou Réveillon 2027 (fogos + champanhe)</div>
+          </div>
+          <div class="segmented" id="festiveSegmented">
+            <button data-festive="none">Padrão</button>
+            <button data-festive="christmas">🎄 Natal</button>
+            <button data-festive="newyear">🎆 2027</button>
+          </div>
+        </div>
+
+        <div class="setting-row" id="snowPileRow">
+          <div>
+            <div class="setting-name">Acumular Neve no Rodapé</div>
+            <div class="setting-desc">Forma um chão de neve acumulando no fundo da tela</div>
+          </div>
+          <label class="switch">
+            <input type="checkbox" id="toggleSnowPile" checked />
+            <span class="slider"></span>
+          </label>
+        </div>
+
+        <div class="setting-row" id="fireworksTestRow" hidden>
+          <div>
+            <div class="setting-name">Show de Fogos 2027</div>
+            <div class="setting-desc">Dispara fogos e o brinde de Feliz 2027 com marca d'água PXB</div>
+          </div>
+          <button class="btn btn-green btn-sm" id="btnTriggerFireworks">🎆 Soltar Fogos</button>
+        </div>
+
+        <div class="setting-row">
+          <div>
             <div class="setting-name">Lista Compacta</div>
             <div class="setting-desc">Mostra mais tópicos por tela</div>
           </div>
@@ -221,7 +274,8 @@
         </div>
 
         <div class="setting-actions">
-          <button class="btn btn-green" data-official="https://www.portalxbox.com.br/comunidade/index.php?login/">Entrar na Conta PXB</button>
+          <button class="btn btn-green" id="btnCheckUpdateModal">🔄 Atualizar / Verificar Versão (v1.1.0)</button>
+          <button class="btn btn-ghost" data-official="https://www.portalxbox.com.br/comunidade/index.php?login/">Entrar na Conta PXB</button>
           <button class="btn btn-ghost" id="btnClearHistory">Limpar Histórico Local</button>
         </div>
       </div>
@@ -237,6 +291,7 @@
   <!-- TOAST -->
   <div class="toast" id="toast"></div>
 
+  <script src="/js/festive.js"></script>
   <script src="/js/app.js"></script>
 </body>
 </html>

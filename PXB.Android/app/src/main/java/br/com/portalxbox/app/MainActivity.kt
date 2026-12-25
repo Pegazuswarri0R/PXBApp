@@ -18,6 +18,7 @@ import android.webkit.WebView
 import android.webkit.WebViewClient
 import android.widget.FrameLayout
 import android.widget.ImageButton
+import android.widget.ImageView
 import android.widget.LinearLayout
 import android.widget.ProgressBar
 import android.widget.ScrollView
@@ -42,6 +43,13 @@ class MainActivity : AppCompatActivity() {
     private lateinit var btnBack: ImageButton
     private lateinit var btnAlerts: ImageButton
     private lateinit var btnBookmark: ImageButton
+    private lateinit var imgSantaHat: ImageView
+    private lateinit var txtNewYearBadge: TextView
+    private lateinit var updateBanner: LinearLayout
+    private lateinit var txtUpdateInfo: TextView
+    private lateinit var btnUpdateNow: TextView
+    private lateinit var btnUpdateDismiss: TextView
+    private lateinit var updateProgressBar: ProgressBar
     private lateinit var bottomNav: BottomNavigationView
     private lateinit var fullscreenContainer: FrameLayout
 
@@ -51,6 +59,8 @@ class MainActivity : AppCompatActivity() {
 
     private var isAmoled = false
     private var textZoom = 100
+    private var festiveSkin = "none"
+    private var snowAccumulate = true
     private var isLoggedIn = false
     private var loggedUsername = ""
     private var unreadAlerts = 0
@@ -103,6 +113,8 @@ class MainActivity : AppCompatActivity() {
 
         isAmoled = prefs.getBoolean("amoled", false)
         textZoom = prefs.getInt("textZoom", 100)
+        festiveSkin = prefs.getString("festiveSkin", null) ?: PxbMobileInjector.defaultSeasonalSkin()
+        snowAccumulate = prefs.getBoolean("snowAccumulate", true)
 
         webView = findViewById(R.id.webView)
         swipeRefresh = findViewById(R.id.swipeRefresh)
@@ -112,11 +124,21 @@ class MainActivity : AppCompatActivity() {
         btnBack = findViewById(R.id.btnBack)
         btnAlerts = findViewById(R.id.btnAlerts)
         btnBookmark = findViewById(R.id.btnBookmark)
+        imgSantaHat = findViewById(R.id.imgSantaHat)
+        txtNewYearBadge = findViewById(R.id.txtNewYearBadge)
+        updateBanner = findViewById(R.id.updateBanner)
+        txtUpdateInfo = findViewById(R.id.txtUpdateInfo)
+        btnUpdateNow = findViewById(R.id.btnUpdateNow)
+        btnUpdateDismiss = findViewById(R.id.btnUpdateDismiss)
+        updateProgressBar = findViewById(R.id.updateProgressBar)
         bottomNav = findViewById(R.id.bottomNav)
         fullscreenContainer = findViewById(R.id.fullscreenContainer)
 
+        applyFestiveHeaderUi()
         setupWebView()
         setupControls()
+        setupUpdateBanner()
+        checkUpdatesOnStartup()
 
         val deepLink = intent?.dataString
         webView.loadUrl(if (!deepLink.isNullOrBlank()) deepLink else URL_HOME)
@@ -186,6 +208,10 @@ class MainActivity : AppCompatActivity() {
                 updateTopBarMeta(view?.title, url)
                 if (url.orEmpty().contains("portalxbox.com.br")) {
                     webView.evaluateJavascript(PxbMobileInjector.buildInjectionScript(isAmoled), null)
+                    webView.evaluateJavascript(
+                        PxbMobileInjector.buildFestiveScript(this@MainActivity, festiveSkin, snowAccumulate, false),
+                        null
+                    )
                 }
             }
         }
@@ -269,6 +295,9 @@ class MainActivity : AppCompatActivity() {
         }
         findViewById<View>(R.id.imgLogo).setOnClickListener {
             webView.loadUrl(URL_HOME)
+        }
+        txtNewYearBadge.setOnClickListener {
+            webView.evaluateJavascript("if(window.PXBFestive){window.PXBFestive.triggerFireworks('welcome',true);}", null)
         }
         btnAlerts.setOnClickListener {
             webView.loadUrl(URL_ALERTS)
@@ -375,6 +404,53 @@ class MainActivity : AppCompatActivity() {
         addCardItem("📅  Próximos Lançamentos") { webView.loadUrl("https://www.portalxbox.com.br/jogos/") }
         addCardItem("🏆  Ranking Xbox") { webView.loadUrl("https://www.portalxbox.com.br/ranking/") }
 
+        addHeading("ATUALIZAÇÃO DO APP (v${PxbUpdateManager.CURRENT_VERSION})")
+        val cachedUpdate = PxbUpdateManager.latestInfo
+        if (cachedUpdate != null && cachedUpdate.updateAvailable) {
+            addCardItem("⬇  Atualizar para v${cachedUpdate.latestVersion} (1 Clique)", accent = true) {
+                startOneClickAndroidUpdate(cachedUpdate)
+            }
+        } else {
+            addCardItem("🔄  Verificar Atualização em 1 Clique (v${PxbUpdateManager.CURRENT_VERSION})") {
+                checkUpdatesManually()
+            }
+        }
+
+        addHeading("TEMAS FESTIVOS (NATAL & ANO NOVO 2027)")
+        addCardItem(
+            if (festiveSkin == "christmas") "✓ 🎄  Skin de Natal (Gorro + Neve)" else "🎄  Ativar Skin de Natal (Gorro + Neve)",
+            accent = festiveSkin == "christmas"
+        ) {
+            setFestiveSkin("christmas", forceWelcome = false)
+            Toast.makeText(this, "🎄 Skin de Natal ativada!", Toast.LENGTH_SHORT).show()
+        }
+        if (festiveSkin == "christmas") {
+            addCardItem(if (snowAccumulate) "❄️  Neve acumulando no rodapé: LIGADO" else "❄️  Neve acumulando no rodapé: DESLIGADO") {
+                snowAccumulate = !snowAccumulate
+                prefs.edit().putBoolean("snowAccumulate", snowAccumulate).apply()
+                injectFestive(forceWelcome = false)
+                Toast.makeText(this, if (snowAccumulate) "Chão de neve ativado ❄️" else "Chão de neve desativado", Toast.LENGTH_SHORT).show()
+            }
+        }
+        addCardItem(
+            if (festiveSkin == "newyear") "✓ 🎆  Skin Ano Novo 2027 (Fogos + Champanhe)" else "🎆  Ativar Ano Novo 2027 (Fogos + Champanhe)",
+            accent = festiveSkin == "newyear"
+        ) {
+            setFestiveSkin("newyear", forceWelcome = true)
+            Toast.makeText(this, "🥂 Feliz 2027! Fogos liberados!", Toast.LENGTH_SHORT).show()
+        }
+        if (festiveSkin == "newyear") {
+            addCardItem("🎇  Soltar Fogos de Artifício Agora") {
+                webView.evaluateJavascript("if(window.PXBFestive){window.PXBFestive.triggerFireworks('welcome',true);}", null)
+            }
+        }
+        if (festiveSkin != "none") {
+            addCardItem("⚪  Desativar Skin Festiva (Padrão)") {
+                setFestiveSkin("none", forceWelcome = false)
+                Toast.makeText(this, "Tema padrão restaurado", Toast.LENGTH_SHORT).show()
+            }
+        }
+
         addHeading("LEITURA & APARÊNCIA")
         addCardItem(if (isAmoled) "🌗  Tema PXB Dark Padrão" else "🌑  Ativar Tema AMOLED Preto Puro") {
             isAmoled = !isAmoled
@@ -445,6 +521,98 @@ class MainActivity : AppCompatActivity() {
 
         prefs.edit().putString("bookmarks", next.toString()).apply()
         updateBookmarkIcon()
+    }
+
+    private fun setupUpdateBanner() {
+        btnUpdateNow.background = GradientDrawable().apply {
+            setColor(Color.parseColor("#3CAD08"))
+            cornerRadius = 99f
+        }
+        btnUpdateDismiss.setOnClickListener {
+            updateBanner.visibility = View.GONE
+        }
+        btnUpdateNow.setOnClickListener {
+            val info = PxbUpdateManager.latestInfo
+            if (info != null && info.updateAvailable) {
+                startOneClickAndroidUpdate(info)
+            } else {
+                checkUpdatesManually()
+            }
+        }
+    }
+
+    private fun checkUpdatesOnStartup() {
+        PxbUpdateManager.checkForUpdates { info ->
+            if (info.updateAvailable) {
+                showUpdateBanner(info.statusMessage, showAction = true, showProgress = false)
+            }
+        }
+    }
+
+    private fun checkUpdatesManually() {
+        showUpdateBanner("⏳ Verificando atualizações no GitHub (v${PxbUpdateManager.CURRENT_VERSION})...", showAction = false, showProgress = false)
+        PxbUpdateManager.checkForUpdates { info ->
+            if (info.updateAvailable) {
+                showUpdateBanner(info.statusMessage, showAction = true, showProgress = false)
+            } else {
+                showUpdateBanner(info.statusMessage, showAction = false, showProgress = false)
+                updateBanner.postDelayed({
+                    if (!PxbUpdateManager.isDownloading && PxbUpdateManager.latestInfo?.updateAvailable != true) {
+                        updateBanner.visibility = View.GONE
+                    }
+                }, 5000)
+            }
+        }
+    }
+
+    private fun startOneClickAndroidUpdate(info: AndroidUpdateInfo) {
+        showUpdateBanner("⬇ Iniciando download da v${info.latestVersion}...", showAction = false, showProgress = true)
+        updateProgressBar.progress = 2
+        PxbUpdateManager.downloadAndInstallApk(
+            context = this,
+            info = info,
+            onProgress = { pct, stage ->
+                showUpdateBanner(stage, showAction = false, showProgress = true)
+                updateProgressBar.progress = pct
+            },
+            onFinished = { ok, msg ->
+                showUpdateBanner(msg, showAction = !ok, showProgress = ok)
+                if (ok) updateProgressBar.progress = 100
+            }
+        )
+    }
+
+    private fun showUpdateBanner(message: String, showAction: Boolean, showProgress: Boolean) {
+        txtUpdateInfo.text = message
+        btnUpdateNow.visibility = if (showAction) View.VISIBLE else View.GONE
+        updateProgressBar.visibility = if (showProgress) View.VISIBLE else View.GONE
+        updateBanner.visibility = View.VISIBLE
+    }
+
+    private fun applyFestiveHeaderUi() {
+        imgSantaHat.visibility = if (festiveSkin == "christmas") View.VISIBLE else View.GONE
+        txtNewYearBadge.visibility = if (festiveSkin == "newyear") View.VISIBLE else View.GONE
+        if (festiveSkin == "newyear") {
+            txtNewYearBadge.background = GradientDrawable().apply {
+                setColor(Color.parseColor("#33FFD700"))
+                setStroke(2, Color.parseColor("#99FFD700"))
+                cornerRadius = 99f
+            }
+        }
+    }
+
+    private fun setFestiveSkin(skin: String, forceWelcome: Boolean) {
+        festiveSkin = skin
+        prefs.edit().putString("festiveSkin", skin).apply()
+        applyFestiveHeaderUi()
+        injectFestive(forceWelcome)
+    }
+
+    private fun injectFestive(forceWelcome: Boolean) {
+        webView.evaluateJavascript(
+            PxbMobileInjector.buildFestiveScript(this, festiveSkin, snowAccumulate, forceWelcome),
+            null
+        )
     }
 
     private fun updateBookmarkIcon() {

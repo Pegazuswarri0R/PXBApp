@@ -1,8 +1,76 @@
 package br.com.portalxbox.app
 
+import android.content.Context
+import android.util.Base64
 import org.json.JSONObject
+import java.util.Calendar
 
 object PxbMobileInjector {
+
+    private var cachedFestiveCss: String? = null
+    private var cachedFestiveJs: String? = null
+    private var cachedLogoDataUri: String? = null
+
+    fun defaultSeasonalSkin(): String {
+        val cal = Calendar.getInstance()
+        val month = cal.get(Calendar.MONTH) + 1
+        val day = cal.get(Calendar.DAY_OF_MONTH)
+        return when {
+            month == 12 && day <= 28 -> "christmas"
+            (month == 12 && day >= 29) || (month == 1 && day <= 6) -> "newyear"
+            else -> "none"
+        }
+    }
+
+    fun buildFestiveScript(context: Context, skin: String, snowAccumulate: Boolean, forceWelcome: Boolean): String {
+        val css = cachedFestiveCss ?: readAssetText(context, "festive.css").also { cachedFestiveCss = it }
+        val js = cachedFestiveJs ?: readAssetText(context, "festive.js").also { cachedFestiveJs = it }
+        val logoUri = cachedLogoDataUri ?: readAssetBase64Png(context, "pxb-logo.png").also { cachedLogoDataUri = it }
+
+        return """
+            (function() {
+              try {
+                let fst = document.getElementById('pxb-festive-style');
+                if (!fst) {
+                  fst = document.createElement('style');
+                  fst.id = 'pxb-festive-style';
+                  document.head.appendChild(fst);
+                }
+                fst.textContent = ${JSONObject.quote(css)};
+
+                if (!window.PXBFestive) {
+                  $js
+                }
+
+                if (window.PXBFestive) {
+                  window.PXBFestive.apply({
+                    skin: ${JSONObject.quote(skin)},
+                    snowAccumulate: ${if (snowAccumulate) "true" else "false"},
+                    logoUrl: ${JSONObject.quote(logoUri)},
+                    forceWelcome: ${if (forceWelcome) "true" else "false"}
+                  });
+                }
+              } catch (e) {}
+            })();
+        """.trimIndent()
+    }
+
+    private fun readAssetText(context: Context, name: String): String {
+        return try {
+            context.assets.open(name).bufferedReader().use { it.readText() }
+        } catch (_: Exception) {
+            ""
+        }
+    }
+
+    private fun readAssetBase64Png(context: Context, name: String): String {
+        return try {
+            val bytes = context.assets.open(name).use { it.readBytes() }
+            "data:image/png;base64," + Base64.encodeToString(bytes, Base64.NO_WRAP)
+        } catch (_: Exception) {
+            ""
+        }
+    }
 
     fun buildInjectionScript(isAmoled: Boolean): String {
         val amoledCss = if (isAmoled) {

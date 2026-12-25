@@ -1,0 +1,459 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   PXB FESTIVE SKINS — Natal (Gorro + Neve + Chão) & Ano Novo 2027 (Fogos + Champanhe + Marca d'Água PXB)
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+/* ── CANVAS OVERLAY (NEVE & FOGOS) ── */
+#pxb-festive-canvas {
+  position: fixed;
+  inset: 0;
+  width: 100vw;
+  height: 100vh;
+  pointer-events: none !important;
+  z-index: 99990;
+}
+
+/* ── GORRO DE PAPAI NOEL NO LOGO DO PXB ── */
+.pxb-logo-wrap {
+  position: relative !important;
+  display: inline-flex !important;
+  align-items: center !important;
+  overflow: visible !important;
+  flex-shrink: 0;
+}
+
+.pxb-santa-hat {
+  position: absolute;
+  top: -11px;
+  left: -8px;
+  width: 28px;
+  height: 24px;
+  pointer-events: none;
+  z-index: 10;
+  transform: rotate(-17deg);
+  transform-origin: 65% 75%;
+  filter: drop-shadow(0 2px 4px rgba(0, 0, 0, 0.6));
+  display: none;
+}
+
+body.skin-christmas .pxb-santa-hat {
+  display: block;
+  animation: pxbHatSway 4.2s ease-in-out infinite;
+}
+
+.pxb-logo-wrap--sm .pxb-santa-hat {
+  top: -9px;
+  left: -7px;
+  width: 24px;
+  height: 20px;
+}
+
+.pxb-logo-wrap--lg .pxb-santa-hat {
+  top: -15px;
+  left: -10px;
+  width: 38px;
+  height: 32px;
+}
+
+@keyframes pxbHatSway {
+  0%, 100% { transform: rotate(-17deg) translateY(0); }
+  50% { transform: rotate(-12deg) translateY(-1px); }
+}
+
+/* Garante que o gorro não seja cortado na sidebar ou topbar */
+body.skin-christmas .sidebar-brand,
+body.skin-christmas .brand-btn,
+body.skin-christmas .mobile-brand,
+body.skin-christmas .topbar-left,
+body.skin-christmas .p-header-logo,
+body.skin-christmas .p-nav-smallLogo {
+  overflow: visible !important;
+}
+
+/* ── PISCA-PISCA SUTIL DE NATAL NO TOPO ── */
+#pxb-xmas-lights {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 16px;
+  pointer-events: none !important;
+  z-index: 99991;
+  display: flex;
+  justify-content: space-around;
+  align-items: flex-start;
+  overflow: hidden;
+  padding: 0 8px;
+}
+
+#pxb-xmas-lights::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, rgba(220, 38, 38, 0.55), rgba(60, 173, 8, 0.7), rgba(250, 204, 21, 0.6), rgba(56, 189, 248, 0.55), rgba(220, 38, 38, 0.55));
+}
+
+.pxb-bulb {
+  width: 6px;
+  height: 9px;
+  border-radius: 50% 50% 60% 60%;
+  margin-top: 1px;
+  opacity: 0.85;
+  animation: pxbTwinkle 2.4s ease-in-out infinite;
+}
+
+.pxb-bulb:nth-child(4n+1) {
+  background: #ff4d5a;
+  box-shadow: 0 0 8px rgba(255, 77, 90, 0.85);
+  animation-delay: 0s;
+}
+.pxb-bulb:nth-child(4n+2) {
+  background: #ffd166;
+  box-shadow: 0 0 8px rgba(255, 209, 102, 0.85);
+  animation-delay: 0.6s;
+}
+.pxb-bulb:nth-child(4n+3) {
+  background: #4ade80;
+  box-shadow: 0 0 8px rgba(74, 222, 128, 0.85);
+  animation-delay: 1.2s;
+}
+.pxb-bulb:nth-child(4n+4) {
+  background: #7dd3fc;
+  box-shadow: 0 0 8px rgba(125, 211, 252, 0.85);
+  animation-delay: 1.8s;
+}
+
+@keyframes pxbTwinkle {
+  0%, 100% { opacity: 0.42; transform: scale(0.92); }
+  50% { opacity: 1; transform: scale(1.12); }
+}
+
+/* ── ACENTOS SUTIS DA SKIN NATAL NO PXB.WEB ── */
+body.skin-christmas .hero-card {
+  background:
+    radial-gradient(circle at 88% 15%, rgba(220, 38, 38, 0.22), transparent 44%),
+    radial-gradient(circle at 18% 88%, rgba(60, 173, 8, 0.24), transparent 48%),
+    linear-gradient(135deg, #171f2e 0%, #0e1118 100%);
+  border-color: rgba(255, 255, 255, 0.14);
+}
+
+/* ── ACENTOS SUTIS DA SKIN ANO NOVO 2027 NO PXB.WEB ── */
+body.skin-newyear .hero-card {
+  background:
+    radial-gradient(circle at 86% 18%, rgba(255, 215, 0, 0.22), transparent 46%),
+    radial-gradient(circle at 14% 85%, rgba(60, 173, 8, 0.22), transparent 50%),
+    linear-gradient(135deg, #181c29 0%, #0e1118 100%);
+  border-color: rgba(255, 215, 0, 0.28);
+}
+
+/* ── MARCA D'ÁGUA AMBIENTE PXB + 2027 (ANO NOVO) ── */
+#pxb-ny-bg-watermark {
+  position: fixed;
+  inset: 0;
+  pointer-events: none !important;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  overflow: hidden;
+  user-select: none;
+}
+
+.pxb-ny-wm-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  opacity: 0.055;
+  transform: rotate(-8deg);
+  filter: drop-shadow(0 0 24px rgba(255, 215, 0, 0.35));
+}
+
+.pxb-ny-wm-logo {
+  width: min(290px, 56vw);
+  height: auto;
+  filter: grayscale(15%) brightness(1.25);
+}
+
+.pxb-ny-wm-year {
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  font-size: clamp(44px, 9vw, 96px);
+  font-weight: 800;
+  letter-spacing: 0.14em;
+  line-height: 1;
+  margin-top: 8px;
+  background: linear-gradient(135deg, #fff5c2 0%, #ffd700 50%, #3cad08 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+/* ── SELO FLUTUANTE FELIZ 2027 + TAÇAS DE CHAMPANHE + MARCA D'ÁGUA PXB ── */
+#pxb-ny-badge {
+  position: fixed;
+  left: 16px;
+  bottom: 18px;
+  z-index: 99992;
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  padding: 8px 14px 8px 11px;
+  border-radius: 14px;
+  background: linear-gradient(135deg, rgba(20, 24, 36, 0.9), rgba(14, 17, 24, 0.94));
+  border: 1px solid rgba(255, 215, 0, 0.38);
+  box-shadow: 0 10px 28px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 245, 194, 0.16);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  overflow: hidden;
+  cursor: pointer;
+  transition: transform 0.18s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+}
+
+#pxb-ny-badge:hover {
+  transform: translateY(-2px);
+  border-color: rgba(255, 215, 0, 0.72);
+  box-shadow: 0 14px 32px rgba(255, 215, 0, 0.18), 0 8px 24px rgba(0, 0, 0, 0.55);
+}
+
+#pxb-ny-badge .pxb-ny-badge-wm {
+  position: absolute;
+  right: -6px;
+  top: 50%;
+  transform: translateY(-50%) rotate(-10deg);
+  width: 72px;
+  opacity: 0.14;
+  pointer-events: none;
+}
+
+#pxb-ny-badge .pxb-champagne-svg {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  position: relative;
+  z-index: 2;
+}
+
+#pxb-ny-badge .pxb-ny-badge-copy {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.1;
+  position: relative;
+  z-index: 2;
+}
+
+#pxb-ny-badge .pxb-ny-badge-title {
+  font-size: 13px;
+  font-weight: 800;
+  letter-spacing: 0.6px;
+  background: linear-gradient(90deg, #fff6c9 0%, #ffd700 55%, #f59e0b 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+}
+
+#pxb-ny-badge .pxb-ny-badge-sub {
+  font-size: 9.5px;
+  font-weight: 600;
+  color: rgba(228, 232, 240, 0.72);
+  margin-top: 2px;
+}
+
+/* Em telas desktop do PXB.Web onde há sidebar fixa de 256px */
+body.pxb-has-sidebar #pxb-ny-badge {
+  left: 274px;
+}
+
+@media (max-width: 900px) {
+  body.pxb-has-sidebar #pxb-ny-badge {
+    left: 12px;
+    bottom: calc(64px + env(safe-area-inset-bottom) + 12px);
+  }
+  #pxb-ny-badge {
+    left: 12px;
+    bottom: 16px;
+    padding: 6px 11px 6px 9px;
+  }
+  #pxb-ny-badge .pxb-champagne-svg {
+    width: 24px;
+    height: 24px;
+  }
+  #pxb-ny-badge .pxb-ny-badge-title {
+    font-size: 11.5px;
+  }
+}
+
+/* ── CARD DE CELEBRAÇÃO FELIZ 2027 (PRIMEIRO ACESSO & NOVOS POSTS) ── */
+#pxb-ny-celebration {
+  position: fixed;
+  top: 72px;
+  left: 50%;
+  transform: translateX(-50%) translateY(-16px) scale(0.96);
+  z-index: 99995;
+  width: min(440px, calc(100vw - 28px));
+  padding: 20px 22px 18px;
+  border-radius: 20px;
+  background:
+    radial-gradient(circle at 50% 0%, rgba(255, 215, 0, 0.2), transparent 62%),
+    radial-gradient(circle at 85% 95%, rgba(60, 173, 8, 0.2), transparent 55%),
+    rgba(13, 16, 24, 0.92);
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  box-shadow: 0 24px 64px rgba(0, 0, 0, 0.72), 0 0 36px rgba(255, 215, 0, 0.14);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  text-align: center;
+  overflow: hidden;
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 0.35s ease, transform 0.35s cubic-bezier(0.2, 0.9, 0.3, 1.08);
+  font-family: 'Poppins', 'Segoe UI', system-ui, sans-serif;
+  color: #e4e8f0;
+}
+
+#pxb-ny-celebration.is-visible {
+  opacity: 1;
+  transform: translateX(-50%) translateY(0) scale(1);
+  pointer-events: auto;
+}
+
+.pxb-ny-card-wm {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  transform: translate(-50%, -50%) rotate(-8deg);
+  width: 240px;
+  opacity: 0.12;
+  pointer-events: none;
+  filter: drop-shadow(0 0 18px rgba(60, 173, 8, 0.35));
+}
+
+.pxb-ny-card-close {
+  position: absolute;
+  top: 10px;
+  right: 10px;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: #cbd5e1;
+  font-size: 13px;
+  cursor: pointer;
+  z-index: 4;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.pxb-ny-card-close:hover {
+  background: rgba(255, 255, 255, 0.16);
+  color: #fff;
+}
+
+.pxb-ny-card-glasses {
+  width: 72px;
+  height: 72px;
+  margin: 0 auto 6px;
+  position: relative;
+  z-index: 2;
+  filter: drop-shadow(0 6px 16px rgba(255, 215, 0, 0.35));
+}
+
+.pxb-ny-card-kicker {
+  position: relative;
+  z-index: 2;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 1.4px;
+  color: #8ef05d;
+  background: rgba(60, 173, 8, 0.16);
+  border: 1px solid rgba(60, 173, 8, 0.35);
+  padding: 3px 10px;
+  border-radius: 999px;
+  margin-bottom: 6px;
+}
+
+.pxb-ny-card-title {
+  position: relative;
+  z-index: 2;
+  font-size: 30px;
+  font-weight: 800;
+  letter-spacing: 1px;
+  line-height: 1.1;
+  background: linear-gradient(95deg, #fff9d6 0%, #ffd700 45%, #ffae00 72%, #fff3b0 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  margin-bottom: 6px;
+}
+
+.pxb-ny-card-sub {
+  position: relative;
+  z-index: 2;
+  font-size: 12.5px;
+  color: rgba(228, 232, 240, 0.86);
+  margin-bottom: 14px;
+}
+
+.pxb-ny-card-actions {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+
+.pxb-ny-btn {
+  padding: 7px 14px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  border: 1px solid rgba(255, 215, 0, 0.45);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.24), rgba(245, 158, 11, 0.16));
+  color: #fff6c9;
+  transition: transform 0.14s ease, filter 0.15s ease;
+}
+.pxb-ny-btn:hover { filter: brightness(1.15); transform: translateY(-1px); }
+
+/* ── ANIMAÇÃO DAS TAÇAS DE CHAMPANHE BRINDANDO ── */
+.pxb-glass-left {
+  transform-origin: 40% 82%;
+  animation: pxbClinkLeft 2.4s ease-in-out infinite;
+}
+.pxb-glass-right {
+  transform-origin: 60% 82%;
+  animation: pxbClinkRight 2.4s ease-in-out infinite;
+}
+.pxb-clink-spark {
+  transform-origin: 50% 24%;
+  animation: pxbSparkPulse 2.4s ease-in-out infinite;
+}
+
+@keyframes pxbClinkLeft {
+  0%, 100% { transform: rotate(-10deg); }
+  45%, 55% { transform: rotate(2deg); }
+}
+@keyframes pxbClinkRight {
+  0%, 100% { transform: rotate(10deg); }
+  45%, 55% { transform: rotate(-2deg); }
+}
+@keyframes pxbSparkPulse {
+  0%, 38%, 68%, 100% { opacity: 0.2; transform: scale(0.7); }
+  50% { opacity: 1; transform: scale(1.22); }
+}
+
+/* ── BOTÃO FESTIVO RÁPIDO NA TOPBAR DO PXB.WEB ── */
+.icon-btn.festive-christmas {
+  border-color: rgba(239, 68, 68, 0.55);
+  background: linear-gradient(135deg, rgba(220, 38, 38, 0.2), rgba(60, 173, 8, 0.2));
+}
+.icon-btn.festive-newyear {
+  border-color: rgba(255, 215, 0, 0.55);
+  background: linear-gradient(135deg, rgba(255, 215, 0, 0.2), rgba(60, 173, 8, 0.18));
+}

@@ -11,9 +11,19 @@
     btnBack: document.getElementById('btnBack'),
     mobileBrand: document.getElementById('mobileBrandBtn'),
     btnSearch: document.getElementById('btnSearch'),
+    btnFestive: document.getElementById('btnFestive'),
     btnRefresh: document.getElementById('btnRefresh'),
     btnSettings: document.getElementById('btnSettings'),
     btnSettingsSide: document.getElementById('btnSettingsSide'),
+    btnUpdateSide: document.getElementById('btnUpdateSide'),
+    btnUpdateSideText: document.getElementById('btnUpdateSideText'),
+    btnCheckUpdateModal: document.getElementById('btnCheckUpdateModal'),
+    updateBanner: document.getElementById('updateBanner'),
+    updateBadge: document.getElementById('updateBadge'),
+    updateMsg: document.getElementById('updateMsg'),
+    btnUpdateAction: document.getElementById('btnUpdateAction'),
+    btnUpdateNotes: document.getElementById('btnUpdateNotes'),
+    btnUpdateClose: document.getElementById('btnUpdateClose'),
     btnInstallPwa: document.getElementById('btnInstallPwa'),
     fabTop: document.getElementById('fabTop'),
     ptrBar: document.getElementById('ptrBar'),
@@ -26,6 +36,11 @@
     btnCloseSettings: document.getElementById('btnCloseSettings'),
     themeSegmented: document.getElementById('themeSegmented'),
     fontSegmented: document.getElementById('fontSegmented'),
+    festiveSegmented: document.getElementById('festiveSegmented'),
+    snowPileRow: document.getElementById('snowPileRow'),
+    toggleSnowPile: document.getElementById('toggleSnowPile'),
+    fireworksTestRow: document.getElementById('fireworksTestRow'),
+    btnTriggerFireworks: document.getElementById('btnTriggerFireworks'),
     toggleCompact: document.getElementById('toggleCompact'),
     btnClearHistory: document.getElementById('btnClearHistory'),
     lightbox: document.getElementById('lightbox'),
@@ -38,6 +53,7 @@
   let currentView = { type: 'home' };
   const navStack = [];
   let deferredInstallPrompt = null;
+  let latestUpdateData = null;
 
   // ── PREFERENCES & STORAGE ──
   function loadJson(key, fallback) {
@@ -48,11 +64,23 @@
     try { localStorage.setItem(key, JSON.stringify(val)); } catch {}
   }
 
-  let prefs = Object.assign({ theme: 'pxb', font: 'md', compact: false }, loadJson(STORAGE_PREFS, {}));
+  function defaultSeasonalSkin() {
+    const now = new Date();
+    const m = now.getMonth() + 1;
+    const d = now.getDate();
+    if (m === 12 && d <= 28) return 'christmas';
+    if ((m === 12 && d >= 29) || (m === 1 && d <= 6)) return 'newyear';
+    return 'none';
+  }
+
+  let prefs = Object.assign(
+    { theme: 'pxb', font: 'md', compact: false, festiveSkin: defaultSeasonalSkin(), snowAccumulate: true },
+    loadJson(STORAGE_PREFS, {})
+  );
   let bookmarks = loadJson(STORAGE_BOOKMARKS, []);
   let historyList = loadJson(STORAGE_HISTORY, []);
 
-  function applyPrefs() {
+  function applyPrefs(forceWelcome = false) {
     document.body.classList.toggle('theme-amoled', prefs.theme === 'amoled');
     document.body.classList.remove('font-sm', 'font-md', 'font-lg', 'font-xl');
     document.body.classList.add(`font-${prefs.font}`);
@@ -64,9 +92,45 @@
     els.fontSegmented.querySelectorAll('button').forEach((b) =>
       b.classList.toggle('active', b.dataset.font === prefs.font));
 
+    if (els.festiveSegmented) {
+      els.festiveSegmented.querySelectorAll('button').forEach((b) =>
+        b.classList.toggle('active', b.dataset.festive === prefs.festiveSkin));
+    }
+    if (els.toggleSnowPile) els.toggleSnowPile.checked = prefs.snowAccumulate !== false;
+    if (els.snowPileRow) els.snowPileRow.hidden = prefs.festiveSkin !== 'christmas';
+    if (els.fireworksTestRow) els.fireworksTestRow.hidden = prefs.festiveSkin !== 'newyear';
+
+    if (els.btnFestive) {
+      els.btnFestive.classList.toggle('festive-christmas', prefs.festiveSkin === 'christmas');
+      els.btnFestive.classList.toggle('festive-newyear', prefs.festiveSkin === 'newyear');
+      els.btnFestive.textContent = prefs.festiveSkin === 'christmas' ? '🎄'
+        : prefs.festiveSkin === 'newyear' ? '🎆' : '✨';
+      els.btnFestive.title = prefs.festiveSkin === 'christmas'
+        ? 'Skin de Natal ativa (clique para alternar p/ Ano Novo 2027)'
+        : prefs.festiveSkin === 'newyear'
+          ? 'Skin Ano Novo 2027 ativa (clique para voltar ao Padrão)'
+          : 'Ativar Skin Festiva (Natal / Ano Novo 2027)';
+    }
+
+    if (window.PXBFestive) {
+      window.PXBFestive.apply({
+        skin: prefs.festiveSkin,
+        snowAccumulate: prefs.snowAccumulate !== false,
+        logoUrl: '/icons/pxb-logo.png',
+        forceWelcome
+      });
+    }
+
     const metaTheme = document.querySelector('meta[name="theme-color"]');
     if (metaTheme) metaTheme.content = prefs.theme === 'amoled' ? '#000000' : '#0e1118';
   }
+
+  window.PXBAppSetFestive = (skin, snowAccumulate, forceWelcome = false) => {
+    prefs.festiveSkin = skin;
+    if (typeof snowAccumulate === 'boolean') prefs.snowAccumulate = snowAccumulate;
+    saveJson(STORAGE_PREFS, prefs);
+    applyPrefs(forceWelcome);
+  };
 
   function updateBookmarkBadge() {
     if (bookmarks.length > 0) {
@@ -367,6 +431,9 @@
         ${pagerHtml(data.currentPage, data.totalPages, 'forum')}
       `;
       window.scrollTo({ top: 0, behavior: 'instant' });
+      if (isWhatsNew && prefs.festiveSkin === 'newyear' && window.PXBFestive) {
+        window.PXBFestive.triggerFireworks('whatsnew', true);
+      }
     } catch (err) {
       renderError('Erro ao carregar tópicos', err.message, () => renderForumList(path, page, true, isWhatsNew));
     }
@@ -444,6 +511,9 @@
       });
 
       window.scrollTo({ top: 0, behavior: 'instant' });
+      if (isWhatsNew && prefs.festiveSkin === 'newyear' && window.PXBFestive) {
+        window.PXBFestive.triggerFireworks('whatsnew', true);
+      }
     } catch (err) {
       renderError('Erro ao carregar tópico', err.message, () => renderThread(path, page, true));
     }
@@ -539,6 +609,11 @@
           <span class="more-tile-title">Baixar APK Android</span>
           <span class="more-tile-sub">App nativo PXB-App.apk</span>
         </a>
+        <button class="more-tile" id="moreCheckUpdate" style="border-color:rgba(60,173,8,0.45);">
+          <span class="more-tile-ico">🔄</span>
+          <span class="more-tile-title">Atualizar PXB (1 Clique)</span>
+          <span class="more-tile-sub">${latestUpdateData?.updateAvailable ? `Nova v${esc(latestUpdateData.latestVersion)} pronta!` : 'Versão atual v1.1.0'}</span>
+        </button>
         <button class="more-tile" data-nav="bookmarks">
           <span class="more-tile-ico">⭐</span>
           <span class="more-tile-title">Favoritos & Histórico</span>
@@ -582,6 +657,7 @@
     `;
 
     document.getElementById('moreOpenSettings')?.addEventListener('click', () => { els.settingsModal.hidden = false; });
+    document.getElementById('moreCheckUpdate')?.addEventListener('click', () => handleOneClickUpdate(false));
   }
 
   function pagerHtml(curr, total, kind) {
@@ -776,6 +852,47 @@
     applyPrefs();
   });
 
+  els.festiveSegmented?.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-festive]');
+    if (!btn) return;
+    const next = btn.dataset.festive;
+    const changedToNewYear = next === 'newyear' && prefs.festiveSkin !== 'newyear';
+    prefs.festiveSkin = next;
+    saveJson(STORAGE_PREFS, prefs);
+    applyPrefs(changedToNewYear);
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage({ type: 'festiveChanged', skin: prefs.festiveSkin, snowAccumulate: prefs.snowAccumulate });
+    }
+    showToast(next === 'christmas' ? '🎄 Skin de Natal ativada!' : next === 'newyear' ? '🎆 Feliz 2027! Skin Ano Novo ativada!' : 'Skin festiva desativada');
+  });
+
+  els.toggleSnowPile?.addEventListener('change', () => {
+    prefs.snowAccumulate = els.toggleSnowPile.checked;
+    saveJson(STORAGE_PREFS, prefs);
+    applyPrefs();
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage({ type: 'festiveChanged', skin: prefs.festiveSkin, snowAccumulate: prefs.snowAccumulate });
+    }
+    showToast(prefs.snowAccumulate ? '❄️ Neve acumulando no rodapé ativada' : '❄️ Acúmulo no rodapé desativado');
+  });
+
+  els.btnTriggerFireworks?.addEventListener('click', () => {
+    els.settingsModal.hidden = true;
+    window.PXBFestive?.triggerFireworks('welcome', true);
+  });
+
+  els.btnFestive?.addEventListener('click', () => {
+    const order = ['none', 'christmas', 'newyear'];
+    const next = order[(order.indexOf(prefs.festiveSkin) + 1) % order.length];
+    prefs.festiveSkin = next;
+    saveJson(STORAGE_PREFS, prefs);
+    applyPrefs(next === 'newyear');
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage({ type: 'festiveChanged', skin: prefs.festiveSkin, snowAccumulate: prefs.snowAccumulate });
+    }
+    showToast(next === 'christmas' ? '🎄 Skin de Natal ativada!' : next === 'newyear' ? '🎆 Feliz 2027! Fogos liberados!' : 'Tema PXB Padrão');
+  });
+
   els.btnClearHistory.addEventListener('click', () => {
     historyList = [];
     saveJson(STORAGE_HISTORY, historyList);
@@ -851,9 +968,100 @@
     navigator.serviceWorker.register('/sw.js').catch(() => {});
   }
 
+  // ── 1-CLICK UPDATE CHECK & ON-SCREEN BANNER ──
+  function showWebUpdateBanner(badge, msg, showAction = false, notesUrl = null, autoHideMs = 0) {
+    if (!els.updateBanner) return;
+    els.updateBadge.textContent = badge;
+    els.updateMsg.textContent = msg;
+    els.btnUpdateAction.hidden = !showAction;
+    if (notesUrl && els.btnUpdateNotes) {
+      els.btnUpdateNotes.href = notesUrl;
+      els.btnUpdateNotes.hidden = false;
+    } else if (els.btnUpdateNotes) {
+      els.btnUpdateNotes.hidden = true;
+    }
+    els.updateBanner.hidden = false;
+    clearTimeout(showWebUpdateBanner._t);
+    if (autoHideMs > 0) {
+      showWebUpdateBanner._t = setTimeout(() => { els.updateBanner.hidden = true; }, autoHideMs);
+    }
+  }
+
+  function triggerPlatformDownload(data) {
+    if (window.chrome && window.chrome.webview) {
+      window.chrome.webview.postMessage({ type: 'triggerOneClickUpdate' });
+      return;
+    }
+    const ua = navigator.userAgent || '';
+    const isAndroid = /Android/i.test(ua);
+    const isIOS = /iPhone|iPad|iPod/i.test(ua);
+    const url = isAndroid
+      ? (data.androidApkUrl || data.releaseUrl)
+      : isIOS
+        ? (data.iosIpaUrl || data.releaseUrl)
+        : (data.windowsSetupUrl || data.windowsPortableUrl || data.releaseUrl);
+    if (url) window.open(url, '_blank', 'noopener,noreferrer');
+  }
+
+  async function handleOneClickUpdate(silent = false) {
+    if (latestUpdateData?.updateAvailable && !silent) {
+      triggerPlatformDownload(latestUpdateData);
+      return;
+    }
+
+    if (!silent) {
+      showWebUpdateBanner('⏳ BUSCANDO', 'Consultando GitHub Releases para o PXB App (v1.1.0)...', false, null, 0);
+    }
+
+    try {
+      // Atualiza também o Service Worker do PWA se houver versão mais nova
+      if ('serviceWorker' in navigator) {
+        const reg = await navigator.serviceWorker.getRegistration();
+        reg?.update().catch(() => {});
+      }
+
+      const data = await apiGet(`/api/pxb/update-check?refresh=${silent ? 'false' : 'true'}`);
+      latestUpdateData = data;
+
+      if (data.updateAvailable) {
+        if (els.btnUpdateSideText) els.btnUpdateSideText.textContent = `✨ Atualizar p/ v${data.latestVersion}`;
+        showWebUpdateBanner(
+          `✨ v${data.latestVersion}`,
+          data.statusMessage || `Nova versão PXB v${data.latestVersion} disponível!`,
+          true,
+          data.releaseUrl,
+          0
+        );
+      } else if (!silent) {
+        showWebUpdateBanner(
+          data.error ? '⚠ AVISO' : '✓ ATUALIZADO',
+          data.statusMessage || 'PXB App v1.1.0 já está na versão mais recente!',
+          false,
+          data.releaseUrl,
+          5500
+        );
+      }
+    } catch (err) {
+      if (!silent) {
+        showWebUpdateBanner('⚠ AVISO', `Erro ao consultar atualizações: ${err.message}`, false, null, 5500);
+      }
+    }
+  }
+
+  els.btnUpdateSide?.addEventListener('click', () => handleOneClickUpdate(false));
+  els.btnCheckUpdateModal?.addEventListener('click', () => {
+    els.settingsModal.hidden = true;
+    handleOneClickUpdate(false);
+  });
+  els.btnUpdateAction?.addEventListener('click', () => {
+    if (latestUpdateData) triggerPlatformDownload(latestUpdateData);
+  });
+  els.btnUpdateClose?.addEventListener('click', () => { els.updateBanner.hidden = true; });
+
   // ── INIT ──
   applyPrefs();
   updateBookmarkBadge();
+  setTimeout(() => handleOneClickUpdate(true), 2500);
   const hash = location.hash.replace(/^#/, '');
   if (hash === 'whats-new') renderForumList('/comunidade/index.php?whats-new/posts/', 1, false, true);
   else if (hash === 'gamepass') renderGamePass();

@@ -1,8 +1,10 @@
-const CACHE_NAME = 'pxb-app-shell-v1';
+const CACHE_NAME = 'pxb-app-shell-v2';
 const SHELL_ASSETS = [
   '/',
   '/index.html',
   '/css/pxb-app.css',
+  '/css/festive.css',
+  '/js/festive.js',
   '/js/app.js',
   '/manifest.webmanifest',
   '/icons/pxb-logo.png',

@@ -44,17 +44,17 @@ jobs:
             build
           mkdir -p Payload
           cp -R build/Build/Products/Release-iphoneos/PXB.app Payload/
-          zip -qr ../PXB-iOS-v1.0.0.ipa Payload
+          zip -qr ../PXB-iOS-v1.1.0.ipa Payload
 
       - name: Upload IPA Artifact
         uses: actions/upload-artifact@v4
         with:
           name: PXB-iOS-IPA
-          path: PXB-iOS-v1.0.0.ipa
+          path: PXB-iOS-v1.1.0.ipa
 
       - name: Attach IPA to GitHub Release (if tag provided)
         if: ${{ github.event.inputs.release_tag != '' }}
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
-          gh release upload "${{ github.event.inputs.release_tag }}" PXB-iOS-v1.0.0.ipa --clobber
+          gh release upload "${{ github.event.inputs.release_tag }}" PXB-iOS-v1.1.0.ipa --clobber
